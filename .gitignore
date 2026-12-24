@@ -1,0 +1,16 @@
+*
+!.gitignore
+!README.md
+!build.ps1
+!AutoCheck.cs
+!Desk.cs
+!IdleGate.cs
+!LocalRules.cs
+!RadCheck.cs
+!Reader.cs
+!ReportVault.cs
+!Shortcuts.cs
+!Tools.cs
+!VaultCheck.cs
+!Verify.cs
+!WindowCheck.cs
