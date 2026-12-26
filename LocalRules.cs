@@ -1,5 +1,7 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
 using System.Text;
 using System.Collections.Generic;
 using System.Windows.Forms;
@@ -134,8 +136,27 @@ class LocalRules{
    if(x!=y)hits.Add(new{id="demo"+hits.Count,reportId="synthetic",resultType="100",reportFindings=x,reportConclusions=y,active=true});
   }return hits;
  }
+ // Only count known medical fragments. No arbitrary substrings enter the dictionary.
+ public static string Learn(string raw,IEnumerable<string[]> rows){
+  var seen=new Dictionary<string,int>();
+  var rx=new Regex(@"[左右](?:侧)?(肺(?:上叶|下叶)?|肾(?:上极|下极)?|输尿管(?:上段|下段|中段)?|肾上腺|乳腺|甲状腺|腮腺|颌下腺|上颌窦|基底节区|丘脑|小脑半球|额叶|颞叶|顶叶|枕叶|侧脑室|卵巢|附件区|颈内动脉|椎动脉|颈总动脉|胸膜|胸腔|膝关节|肩关节|髋关节|踝关节|肱骨|胫骨|股骨|桡骨|尺骨|肩胛骨|锁骨|肋骨)(?:多发|单发|微小|小|磨玻璃|实性|低密度|高密度|少量|局部|陈旧性|新鲜|散在){0,2}(?:囊肿|结节|肿块|肿物|结石|钙化灶|纤维灶|斑片影|积水|积液|出血|梗死|梗塞|软化灶|缺血灶|狭窄|闭塞|斑块|骨折|增厚|扩张|占位)");
+  foreach(var row in rows){
+   if(row.Length<3||row[2]!="1")continue;
+   var unique=new HashSet<string>();
+   foreach(Match m in rx.Matches(row[0]+"。"+row[1]))unique.Add(m.Value.Substring(1).TrimStart('侧'));
+   foreach(var k in unique)seen[k]=seen.ContainsKey(k)?seen[k]+1:1;
+  }
+  var used=new HashSet<string>();
+  if(raw.Trim().Length>0)foreach(var pair in Parse(raw))foreach(var t in pair)used.Add(t);
+  foreach(var kv in seen.OrderByDescending(v=>v.Value)){
+   string l="左"+kv.Key,r="右"+kv.Key;
+   if(kv.Value<3||used.Contains(l)||used.Contains(r))continue;
+   raw=raw.TrimEnd()+"\r\n"+l+","+r;
+  }
+  return raw.Trim();
+ }
  public bool Edit(Form owner){
-  using(var f=new Form{Text="本机个人词库",Font=new Font("Microsoft YaHei UI",11),StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(570,410)}){
+  using(var f=new Form{Text="本机个人词库",Font=new Font("Microsoft YaHei UI",11),StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(670,410)}){
    var box=new TextBox{Multiline=true,ScrollBars=ScrollBars.Vertical,Text=Read(),Dock=DockStyle.Fill};
    var hint=new Label{Text="每行两个相对的短语，以逗号分隔。内置 73 对。\r\n只保存词条，请勿填写报告或患者信息。",Dock=DockStyle.Top,Height=65};
    var save=new Button{Text="保存词库",Width=130,Height=38};
@@ -146,7 +167,19 @@ class LocalRules{
     int added=Parse(updated).Count-(box.Text.Trim()==""?0:Parse(box.Text).Count);
     box.Text=updated;hint.Text="已补入 "+added+" 对，现有 "+Parse(updated).Count+" 对。点击保存后生效。";
    }catch(FormatException e){MessageBox.Show(f,e.Message);}};
-   bar.Controls.Add(merge);bar.Controls.Add(cancel);
+   bar.Controls.Add(merge);
+   var learn=new Button{Text="从已复核稿提词",Width=155,Height=38};
+   learn.Click+=delegate{
+    try{
+     var store=ReportVault.Current;
+     var result=Learn(box.Text,store.Files().Select(store.Read));
+     int n=result==""?0:Parse(result).Count;
+     int prior=box.Text.Trim()==""?0:Parse(box.Text).Count;
+     box.Text=result;box.SelectionStart=box.TextLength;box.ScrollToCaret();
+     hint.Text="至少 3 份已复核稿出现的左右短语，新增候选 "+(n-prior)+" 对。检查末尾候选，保存后生效。";
+    }catch(Exception){MessageBox.Show(f,"请检查词库格式、数量及本地报告库读取权限。");}
+   };
+   bar.Controls.Add(learn);bar.Controls.Add(cancel);
    f.Padding=new Padding(18);f.Controls.Add(box);f.Controls.Add(hint);f.Controls.Add(bar);f.CancelButton=cancel;
    save.Click+=delegate{try{Save(box.Text);f.DialogResult=DialogResult.OK;}catch(FormatException e){MessageBox.Show(f,e.Message);}catch(Exception){MessageBox.Show(f,"保存失败，请检查个人目录权限。");}};
    return f.ShowDialog(owner)==DialogResult.OK;

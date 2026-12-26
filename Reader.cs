@@ -12,8 +12,17 @@ public sealed class Reader {
   if(c.ProcessId!=pid||c.IsPassword||c.IsOffscreen||!c.IsEnabled||
     (c.ControlType!=ControlType.Edit&&c.ControlType!=ControlType.Document)) throw new InvalidOperationException();
   object p;
-  if(e.TryGetCurrentPattern(TextPattern.Pattern,out p)) return ((TextPattern)p).DocumentRange.GetText(-1).TrimEnd('\r','\n');
-  if(e.TryGetCurrentPattern(ValuePattern.Pattern,out p)) return ((ValuePattern)p).Current.Value.TrimEnd('\r','\n');
+  string text=null;
+  try{
+   if(e.TryGetCurrentPattern(TextPattern.Pattern,out p))
+    text=((TextPattern)p).DocumentRange.GetText(-1).TrimEnd('\r','\n');
+  }catch(ElementNotAvailableException){throw;}
+   catch(InvalidOperationException){}
+   catch(NotSupportedException){}
+   catch(System.Runtime.InteropServices.COMException){}
+  if(!String.IsNullOrWhiteSpace(text))return text;
+  if(e.TryGetCurrentPattern(ValuePattern.Pattern,out p))return ((ValuePattern)p).Current.Value.TrimEnd('\r','\n');
+  if(text!=null)return text;
   throw new NotSupportedException();
  }
  public string[] Snapshot(){

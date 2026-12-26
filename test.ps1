@@ -2,15 +2,19 @@
 Push-Location $PSScriptRoot
 try {
     & .\build.ps1
-    foreach ($suite in 'Core.test.js','RC002.test.js','release.test.js') {
+    & .\node.exe --check RadCheck-Viewer.user.js
+    if ($LASTEXITCODE) { throw "Invalid userscript" }
+    foreach ($suite in 'Core.test.js','RC002.test.js','release.test.js','language.test.js','memory.test.js','web.test.js') {
         & .\node.exe $suite
         if ($LASTEXITCODE) { throw "Failed: $suite" }
     }
     $compiler="$env:windir\Microsoft.NET\Framework\v4.0.30319\csc.exe"
-    & $compiler /nologo /target:exe /out:AutoCheck.exe /r:System.Windows.Forms.dll,System.Drawing.dll,System.Web.Extensions.dll,Microsoft.CSharp.dll /resource:Core.js,Core.js AutoCheck.cs IdleGate.cs LocalRules.cs ReviewCore.cs
-    if ($LASTEXITCODE) { throw "Could not build AutoCheck" }
-    & .\AutoCheck.exe
-    if ($LASTEXITCODE) { throw "Failed: AutoCheck" }
+    foreach ($test in 'AutoCheck','VaultCheck','Verify') {
+        & $compiler /nologo /target:exe "/main:$test" "/out:$test.exe" /lib:"$env:windir\Microsoft.NET\Framework\v4.0.30319\WPF" /r:UIAutomationClient.dll,UIAutomationTypes.dll,WindowsBase.dll,Microsoft.CSharp.dll,Microsoft.VisualBasic.dll,System.Security.dll,System.Web.Extensions.dll /resource:Core.js,Core.js /resource:language.js,language.js Memory.cs ReviewCore.cs ReportVault.cs IdleGate.cs RadCheck.cs Shortcuts.cs Reader.cs LocalRules.cs Desk.cs Tools.cs "$test.cs"
+        if ($LASTEXITCODE) { throw "Could not build $test" }
+        & ".\$test.exe"
+        if ($LASTEXITCODE) { throw "Failed: $test" }
+    }
 } finally {
     Pop-Location
 }

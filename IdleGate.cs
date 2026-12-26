@@ -12,3 +12,22 @@ sealed class IdleGate{
   delivered=true;return true;
  }
 }
+
+// Accessed on the UI thread. Never let a late UIA response complete a newer scan.
+sealed class ScanGuard{
+ int serial,current,outstanding;
+ long deadline;
+ public int Start(long now,int timeout){
+  if(current!=0||outstanding>=3)return 0;
+  outstanding++;deadline=now+timeout;current=++serial;return current;
+ }
+ public bool Expire(long now){
+  if(current==0||now<deadline)return false;
+  current=0;return true;
+ }
+ public bool Finish(int token){
+  outstanding--;
+  if(current!=token)return false;
+  current=0;return true;
+ }
+}

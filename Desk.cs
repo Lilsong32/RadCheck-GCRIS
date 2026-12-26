@@ -33,7 +33,7 @@ partial class Desk:Form{
   diff.Text=Tools.Diff(old.Text,x.Text);
  }
  public Desk(string[] pair){
-  Text="RadCheck GCRIS 2.4 + 规则 3.3  ·  个人影像助手";StartPosition=FormStartPosition.CenterScreen;
+  Text="RadCheck GCRIS 3.3  ·  个人影像助手";StartPosition=FormStartPosition.CenterScreen;
   Font=new Font("Microsoft YaHei UI",10);ClientSize=new Size(940,675);MinimumSize=new Size(820,580);
   BackColor=Color.White;Padding=new Padding(15);
   var note=new Label{Height=45,Dock=DockStyle.Top,Text=(pair==null?"手动工作区":"本次检查快照  "+DateTime.Now.ToString("HH:mm:ss"))+"    ·    切换患者后请关闭重开    ·    不回写 GCRIS",ForeColor=Color.Teal};
@@ -44,7 +44,7 @@ partial class Desk:Form{
   choices.SelectedIndexChanged+=delegate{band.Text="";};
   Place(lung,L("仅用于初诊非小细胞肺癌单发实性原发灶。请确认是原发灶尺寸，排除淋巴结、既往及转移灶测量。\r\n仅按最大径换算，不含侵犯等升期条件，不输出完整分期。依据 NCI PDQ 肺癌 T 分类表。"),Bar(choices,B("确认原发灶尺寸并换算",()=>{band.Text=choices.SelectedIndex<0?"请先选择测量值。":Tools.SizeBand(choices.Text);})),band,stage);
   Place(Page("前后对照",36,-42,38,-58),L("粘贴同一患者的前次所见，与「报告核对」中的本次所见逐句对比"),old,L("按句号、分号和换行拆分。文字变化不能直接解释为病情变化。"),diff);
-  Calculator();Library(false);Library(true);Pathology();History();Archive();
+  Calculator();Library(false);Library(true);Pathology();History();Archive();StyleMemory();
   if(pair!=null){x.Text=pair[0];y.Text=pair[1];}
   var timer=new Timer{Interval=450};timer.Tick+=delegate{timer.Stop();RefreshAll();};
   EventHandler changed=delegate{result.Clear();stage.Clear();diff.Clear();choices.Items.Clear();band.Text="";timer.Stop();timer.Start();};

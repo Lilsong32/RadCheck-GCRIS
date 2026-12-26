@@ -16,7 +16,10 @@ static class ReviewCore {
  public class Result {public string[] messages{get;set;}public string[] skip{get;set;}public int count{get;set;}}
  static Result Run(string a,string b){
   if(a.Length+b.Length>40000||!trusted.Value)throw new InvalidOperationException();
-  var inputData=new[]{a,b};
+  return Execute<Result>(new[]{a,b},false);
+ }
+ public static T Execute<T>(object inputData,bool learn){
+  if(!trusted.Value)throw new InvalidOperationException();
   var json=new JavaScriptSerializer{MaxJsonLength=64000000};
   var opt=new ProcessStartInfo(runtime,"--permission --no-warnings -"){
    UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true,
@@ -30,15 +33,16 @@ static class ReviewCore {
    try{
     using(var stdin=p.StandardInput.BaseStream){
      using(var js=typeof(ReviewCore).Assembly.GetManifestResourceStream("Core.js"))js.CopyTo(stdin);
+     if(learn)using(var lang=typeof(ReviewCore).Assembly.GetManifestResourceStream("language.js"))lang.CopyTo(stdin);
      // Base64 keeps all input separate from JavaScript syntax and out of command lines.
      var input=Convert.ToBase64String(Encoding.UTF8.GetBytes(json.Serialize(inputData)));
-     var end=Encoding.ASCII.GetBytes("\nrunLocal('"+input+"');\n");
+     var end=Encoding.ASCII.GetBytes("\n"+(learn?"learnLocal":"runLocal")+"('"+input+"');\n");
      stdin.Write(end,0,end.Length);
     }
-    if(!p.WaitForExit(3500))throw new TimeoutException();
+    if(!p.WaitForExit(learn?60000:3500))throw new TimeoutException();
     p.WaitForExit();
     if(p.ExitCode!=0)throw new InvalidOperationException();
-    return json.Deserialize<Result>(output.ToString());
+    return json.Deserialize<T>(output.ToString());
    }finally{if(!p.HasExited)p.Kill();}
   }
  }

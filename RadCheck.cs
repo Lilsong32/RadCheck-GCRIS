@@ -28,7 +28,7 @@ class RadCheck:Form {
   owner=w;until=DateTime.UtcNow.AddSeconds(7);label.Text=s+(snapshot==null?"":"\n点击打开助手");
   BackColor=warn?Color.FromArgb(137,53,14):Color.FromArgb(17,69,83);
   var r=Screen.FromHandle(w).WorkingArea;
-  Bounds=new Rectangle(r.Right-445,r.Top+24,420,Math.Min(360,75+25*(s.Split('\n').Length-1)));
+  Bounds=new Rectangle(r.Right-445,r.Top+24,420,Math.Min(360,100+45*(s.Split('\n').Length-1)));
   Show();timer.Start();
  }
  void Forget(){first=null;second=null;bound=IntPtr.Zero;}
@@ -58,12 +58,21 @@ class RadCheck:Form {
  void Arm(bool enable){
   if(armed&&!enable){UnregisterHotKey(Handle,18);armed=false;}
   if(enable&&!armed)armed=Bind(18,shortcuts[18]);
-  tray.Text=armed?"GCRIS 2.4 + 规则 3.3 | "+KeyName(18)+" 同时检查两栏":registered[8]?"GCRIS 2.4 + 规则 3.3 | "+KeyName(8)+" 检查":"GCRIS 2.4 + 规则 3.3 | 等待 GCRIS 报告窗口";
+  tray.Text=armed?"GCRIS 3.3 | "+KeyName(18)+" 同时检查两栏":registered[8]?"GCRIS 3.3 | "+KeyName(8)+" 检查":"GCRIS 3.3 | 等待 GCRIS 报告窗口";
  }
 
  readonly ToolStripMenuItem state=new ToolStripMenuItem("自动质控 · 等待编辑报告"){Enabled=false};
  readonly ToolStripMenuItem automatic=new ToolStripMenuItem("两栏稳定后自动读取并质控"){CheckOnClick=true};
  static readonly string offFile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"RadCheck","pause-auto.txt");
+ readonly ScanGuard guard=new ScanGuard();
+ readonly ToolStripMenuItem health=new ToolStripMenuItem("最近读取 · 等待报告"){Enabled=false};
+ int timeouts,readFailures;
+ long retryClient;
+ int BeginScan(int ms){
+  int id=guard.Start(clock.ElapsedMilliseconds,ms);
+  if(id==0)state.Text="自动质控 · 多个读取仍未返回，请退出后重启助手";
+  return id;
+ }
  readonly IdleGate gate=new IdleGate();
  bool inReport,checking,autoNotice,clientActive;long nextProbe,nextRead; readonly Stopwatch clock=Stopwatch.StartNew();
  int queuedKey,queuedEpoch;
@@ -82,7 +91,8 @@ class RadCheck:Form {
  void OnIdle(IntPtr w,uint pid){
   if(!automatic.Checked||busy||checking||probing||!inReport)return;
   if(clock.ElapsedMilliseconds<nextRead)return;
-  nextRead=clock.ElapsedMilliseconds+800;
+  int ticket=BeginScan(8000);if(ticket==0)return;
+  nextRead=clock.ElapsedMilliseconds+500;
   int stamp=epoch;
   string[] ready=gate.Ready(clock.ElapsedMilliseconds);
   int key=bound==w&&first!=null&&second!=null?8:18;
@@ -94,6 +104,7 @@ class RadCheck:Form {
    catch(NotSupportedException){result="输入框不支持文本读取";}
    catch{result="读取不稳定或无权限，正在重试";}
    try{BeginInvoke(new Action(()=>{
+    if(!guard.Finish(ticket))return;
     checking=false;
     if(queuedKey!=0){
      int next=queuedKey;queuedKey=0;
@@ -103,9 +114,14 @@ class RadCheck:Form {
     if(epoch!=stamp||!automatic.Checked||GetForegroundWindow()!=w)return;
     if(data==null){
      gate.Reset();if(autoNotice)Clear();
+     readFailures++;
+     health.Text="最近读取 "+DateTime.Now.ToString("HH:mm:ss")+" · "+result;
      state.Text="自动质控 · "+result;
-     inReport=false;nextProbe=clock.ElapsedMilliseconds+1250;return;
+     if(readFailures>=3){inReport=false;readFailures=0;nextProbe=clock.ElapsedMilliseconds+450;}
+     else nextRead=clock.ElapsedMilliseconds+350;
+     return;
     }
+    readFailures=0;
     if(!gate.Same(data)){
      if(autoNotice||snapshot!=null)Clear();
      state.Text="自动质控 · 已读两栏，等待文字稳定";
@@ -114,21 +130,35 @@ class RadCheck:Form {
     if(!gate.Accept(data,clock.ElapsedMilliseconds))return;
     bool conflict=warn&&result.StartsWith("请核对 ",StringComparison.Ordinal);
     string count="所见 "+data[0].Length+" 字 · 诊断 "+data[1].Length+" 字";
-    state.Text="自动质控 · "+count+" · "+(conflict?"请核对提示":result);
-    snapshot=data;autoNotice=true;Notice(w,count+"\n"+result,conflict);
+    string saved=ReportVault.Current.CaptureText(data);
+    health.Text="最近读取 "+DateTime.Now.ToString("HH:mm:ss")+" · "+count+" · "+saved;
+    count+=" · "+saved;
+    string detail=result;
+    state.Text="自动质控 · "+count+" · "+(conflict?"请复核提示":detail);
+    snapshot=data;autoNotice=true;Notice(w,count+"\n"+detail,conflict);
    }));}catch(InvalidOperationException){}
   });
  }
  void Watch(){
+  if(guard.Expire(clock.ElapsedMilliseconds)){
+   checking=probing=false;queuedKey=0;ResetScan();Clear();
+   health.Text="读取超时 "+(++timeouts)+" 次 · 忽略旧结果，重新识别";
+   nextProbe=clock.ElapsedMilliseconds+400;
+  }
   var w=GetForegroundWindow();uint pid;uint tid=GetWindowThreadProcessId(w,out pid);
   var gi=new GuiInfo();gi.size=Marshal.SizeOf(gi);
   IntPtr focus=tid!=0&&GetGUIThreadInfo(tid,ref gi)?gi.focus:IntPtr.Zero;
+  if(w==previous&&focus==previousFocus&&!clientActive&&clock.ElapsedMilliseconds>=retryClient){
+   retryClient=clock.ElapsedMilliseconds+2000;
+   if(w!=IntPtr.Zero&&IsClient(pid))previous=new IntPtr(-1);
+  }
   if(w==previous&&focus==previousFocus){
    if(!clientActive)return;
    if(inReport){OnIdle(w,pid);return;}
    if(probing||busy||checking||clock.ElapsedMilliseconds<nextProbe)return;
   }else{
    ResetScan();epoch++;previous=w;previousFocus=focus;Clear();Arm(false);
+   retryClient=clock.ElapsedMilliseconds+2000;
    clientActive=w!=IntPtr.Zero&&IsClient(pid);
    for(int k=6;k<=8;k++){
     if(!clientActive&&registered[k]){UnregisterHotKey(Handle,k);registered[k]=false;}
@@ -138,7 +168,8 @@ class RadCheck:Form {
    if(!clientActive||probing||busy||checking)return;
    if(automatic.Checked)state.Text="自动质控 · 正在识别当前输入框";
   }
-  nextProbe=clock.ElapsedMilliseconds+1500;
+  int ticket=BeginScan(4500);if(ticket==0)return;
+  nextProbe=clock.ElapsedMilliseconds+850;
   probing=true;int stamp=epoch;
   ThreadPool.QueueUserWorkItem(delegate{
    bool ok=false,canBind=false;
@@ -147,19 +178,24 @@ class RadCheck:Form {
     if(Editable(e,pid)){
      var id=e.Current.AutomationId;
      ok=id=="_rich2"||id=="_rich3";
-     canBind=bound==w&&first!=null&&second!=null&&(Automation.Compare(first,e)||Automation.Compare(second,e));
+     canBind=!ok&&bound==w&&first!=null&&second!=null&&(Automation.Compare(first,e)||Automation.Compare(second,e));
     }
    }catch{}
    try{BeginInvoke(new Action(()=>{
+    if(!guard.Finish(ticket))return;
     probing=false;if(stamp!=epoch||w!=GetForegroundWindow())return;
     Arm(ok);inReport=ok||canBind;
-    if(automatic.Checked&&!inReport)state.Text="自动质控 · 未识别报告框，可用快捷键绑定两栏";
+    if(inReport&&automatic.Checked){state.Text="自动质控 · 已识别报告框";OnIdle(w,pid);}
+    if(automatic.Checked&&!inReport){
+     state.Text="自动质控 · 未识别报告框，可用快捷键绑定两栏";
+     health.Text=DateTime.Now.ToString("HH:mm:ss")+" · 未识别焦点，继续重试";
+    }
    }));}catch(InvalidOperationException){}
   });
  }
  static AutomationElement ReportField(AutomationElement original,uint pid){
   var e=original;
-  for(int i=0;e!=null&&i<6;i++){
+  for(int i=0;e!=null&&i<16;i++){
    var info=e.Current;
    if(info.ProcessId!=pid||info.IsPassword)return null;
    if((info.AutomationId=="_rich2"||info.AutomationId=="_rich3")&&Editable(e,pid))return e;
@@ -184,17 +220,23 @@ class RadCheck:Form {
   Controls.Add(label);Font=new Font("Microsoft YaHei UI",11);ForeColor=Color.White;
   label.Click+=delegate{if(snapshot!=null)OpenDesk(snapshot);else Clear();};
   timer.Tick+=delegate{if(owner!=GetForegroundWindow()||DateTime.UtcNow>=until)Clear();};
-  tray.Icon=SystemIcons.Information;tray.Text="GCRIS 2.4 + 规则 3.3 | "+KeyName(8)+" 检查当前报告";
+  tray.Icon=SystemIcons.Information;tray.Text="GCRIS 3.3 | "+KeyName(8)+" 检查当前报告";
   tray.ContextMenuStrip=new ContextMenuStrip();
   automatic.Checked=!File.Exists(offFile);automatic.Click+=delegate{EnableScan();};
   ResetScan();tray.ContextMenuStrip.Items.Add(automatic);tray.ContextMenuStrip.Items.Add(state);
+  tray.ContextMenuStrip.Items.Add(health);
+  tray.ContextMenuStrip.Items.Add("重新识别报告框",null,delegate{
+   if(busy)return;
+   Forget();ResetScan();epoch++;previous=new IntPtr(-1);Clear();
+   health.Text="已清除旧绑定 · 请点击报告输入框";
+  });
   tray.ContextMenuStrip.Items.Add(new ToolStripSeparator());
   tray.ContextMenuStrip.Items.Add("打开空白助手（报告请点击读取提示）",null,delegate{OpenDesk(null);});
   tray.ContextMenuStrip.Items.Add("快捷键设置",null,delegate{Configure();});
   tray.DoubleClick+=delegate{Configure();};
   tray.ContextMenuStrip.Items.Add("编辑个人词库",null,delegate{Clear();try{rules.Edit(null);}catch{MessageBox.Show("无法读取个人词库。");}});
   tray.ContextMenuStrip.Items.Add("清除本次字段绑定",null,delegate{epoch++;Forget();Clear();previous=new IntPtr(-1);});
-  tray.ContextMenuStrip.Items.Add("使用说明",null,delegate{MessageBox.Show("两栏文字稳定约 2 秒后显示字数和文字核对结果。不会阻止审核。\n在所见或诊断框按 "+KeyName(18)+" 同时检查两栏。若无反应，按 "+KeyName(8)+"。\n若识别失败，依次在所见框按 "+KeyName(6)+"、诊断框按 "+KeyName(7)+"，再按 "+KeyName(8)+"。\n同时核对共用规则和个人词对，仍需人工复核。");});
+  tray.ContextMenuStrip.Items.Add("使用说明",null,delegate{MessageBox.Show("两栏稳定后显示字数、文本保存状态和核对结果。可在本地报告库关闭文本保存。不会阻止审核。\n在所见或诊断框按 "+KeyName(18)+" 同时检查两栏。若无反应，按 "+KeyName(8)+"。\n若识别失败，依次在所见框按 "+KeyName(6)+"、诊断框按 "+KeyName(7)+"，再按 "+KeyName(8)+"。\n仅对文字作规则核对，不代表完整质控。");});
   tray.ContextMenuStrip.Items.Add("退出",null,delegate{Application.ExitThread();});
  }
  static bool Editable(AutomationElement e,uint pid){
@@ -214,8 +256,12 @@ class RadCheck:Form {
   if(!Editable(f,pid))return "请先点击 GCRIS 报告的所见或诊断输入框。";
   var root=AutomationElement.FromHandle(w);
   if(key==18&&(f.Current.AutomationId!="_rich2"&&f.Current.AutomationId!="_rich3"))return "当前焦点不是已识别的报告框。";
-  if(key==18||(key==8&&bound!=w))root=Scope(f,root,pid);
-  var list=root.FindAll(TreeScope.Descendants,new OrCondition(new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.Document),new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.Edit)));
+  bool standard=f.Current.AutomationId=="_rich2"||f.Current.AutomationId=="_rich3";
+  if(key==18||(key==8&&(bound!=w||standard)))root=Scope(f,root,pid);
+  System.Windows.Automation.Condition match=new OrCondition(new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.Document),new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.Edit));
+  if(standard&&key!=6&&key!=7&&!(key==8&&bound==w))
+   match=new AndCondition(match,new OrCondition(new PropertyCondition(AutomationElement.AutomationIdProperty,"_rich2"),new PropertyCondition(AutomationElement.AutomationIdProperty,"_rich3")));
+  var list=root.FindAll(TreeScope.Descendants,match);
   bool hasFocus=false;foreach(AutomationElement e in list)if(Automation.Compare(e,f)){hasFocus=true;break;}
   if(!hasFocus)return "焦点不在当前窗口，未检查。";
   if(key==6){Forget();first=f;bound=w;warn=false;return "所见已选定。请在诊断框按 "+KeyName(7)+"。";}
@@ -224,7 +270,7 @@ class RadCheck:Form {
    second=f;warn=false;return "两栏已绑定。按 "+KeyName(8)+" 检查。";
   }
   var x=Unique(list,"_rich2",pid);var y=Unique(list,"_rich3",pid);
-  if(key!=18&&w==bound){
+  if(key!=18&&w==bound&&(!standard||x==null||y==null)){
    x=null;y=null;
    foreach(AutomationElement e in list){
     if(first!=null&&Automation.Compare(first,e))x=e;
@@ -236,7 +282,7 @@ class RadCheck:Form {
   if(w!=GetForegroundWindow())return "窗口已切换，未检查。";
   var reader=new Reader(x,y,(int)pid);var pair=reader.Snapshot();
   if(String.IsNullOrWhiteSpace(pair[0])||String.IsNullOrWhiteSpace(pair[1]))return "所见 "+pair[0].Length+" 字 · 诊断 "+pair[1].Length+" 字，等待两栏填写";
-  if(probe&&(ready==null||pair[0]!=ready[0]||pair[1]!=ready[1])){
+  if(probe&&(ready==null||ready[0]!=pair[0]||ready[1]!=pair[1])){
    captured=pair;warn=false;return "";
   }
   string status;var issues=ReviewCore.Check(rules,pair[0],pair[1],out status);
@@ -267,8 +313,8 @@ class RadCheck:Form {
    catch(FormatException e){result=e.Message;}
    catch{Forget();result="读取失败，请重新绑定输入框或检查 GCRIS 权限。";}
    try{BeginInvoke(new Action(()=>{busy=false;if(stamp==epoch&&w==GetForegroundWindow()){if(key==7&&second!=null){gate.Reset();inReport=true;}
-    if(ReportVault.Capture&&data!=null&&(key==8||key==18)){
-     try{result+="\n"+ReportVault.Current.Save(data[0],data[1],false);}catch{result+="\n本地保存失败，请手动复核";warn=true;}
+    if(data!=null&&(key==8||key==18)){
+     result+="\n"+ReportVault.Current.CaptureText(data);
     }
     if(data!=null)gate.Handled(data);snapshot=data;Notice(w,result,warn);}}));}catch(InvalidOperationException){}
   });
@@ -280,7 +326,7 @@ class RadCheck:Form {
    if(!unique){MessageBox.Show("RadCheck 已在系统托盘运行。");return 0;}
    using(var app=new RadCheck()){
     try{
-     app.tray.Visible=true;app.tray.ShowBalloonTip(3000,"RadCheck GCRIS 2.4 + 规则 3.3 已启动",(app.automatic.Checked?"文字稳定后显示两栏字数。":"自动质控已暂停。")+"手动检查按 "+app.KeyName(18)+"，双击托盘图标可修改。",ToolTipIcon.Info);
+     app.tray.Visible=true;app.tray.ShowBalloonTip(3000,"RadCheck GCRIS 3.3 已启动",(app.automatic.Checked?"文字稳定后显示两栏字数。":"自动质控已暂停。")+(ReportVault.Current.Capture?"两栏文本保存已开启。":"两栏文本保存已关闭。")+"手动检查按 "+app.KeyName(18)+"，双击托盘图标可修改。",ToolTipIcon.Info);
      app.Watch();app.watch.Start();Application.Run();
     }finally{
      app.watch.Stop();app.Arm(false);
@@ -291,5 +337,3 @@ class RadCheck:Form {
   }return 0;
  }
 }
-
-

@@ -10,7 +10,25 @@ class ReportVault{
  readonly string folder;
  public ReportVault(string path){folder=path;}
  public static readonly ReportVault Current=new ReportVault(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"RadCheck","GCRIS-Pairs"));
- public static bool Capture=false;
+ // Read on each accepted snapshot so --desk and the tray share one user preference.
+ public bool Capture {
+  get{
+   try{return File.ReadAllText(Path.Combine(folder,"capture.setting")).Trim()=="on";}
+   catch(FileNotFoundException){return true;}
+   catch(DirectoryNotFoundException){return true;}
+   catch(IOException){return false;}
+   catch(UnauthorizedAccessException){return false;}
+  }
+  set{
+   Directory.CreateDirectory(folder);
+   string target=Path.Combine(folder,"capture.setting");
+   string tmp=target+"."+Guid.NewGuid().ToString("N")+".tmp";
+   try{
+    File.WriteAllText(tmp,value?"on":"off");
+    if(File.Exists(target))File.Replace(tmp,target,null);else File.Move(tmp,target);
+   }finally{if(File.Exists(tmp))File.Delete(tmp);}
+  }
+ }
  public static string Filter(string input){
   if(String.IsNullOrWhiteSpace(input)||input.Length>12000)throw new FormatException();
   string t=input.Trim().Replace("\r\n","\n");
@@ -42,7 +60,14 @@ class ReportVault{
    File.WriteAllBytes(tmp,ProtectedData.Protect(data,null,DataProtectionScope.CurrentUser));
    if(File.Exists(path))File.Replace(tmp,path,null);else File.Move(tmp,path);
   }finally{if(File.Exists(tmp))File.Delete(tmp);}
-  return review?"已复核保存":"已存待复核稿";
+  return review?"已复核保存":"两栏文本已存入本地库";
+ }
+ public string CaptureText(string[] pair){
+  if(!Capture)return "文本保存已关闭";
+  if(pair==null||pair.Length!=2||String.IsNullOrWhiteSpace(pair[0])||String.IsNullOrWhiteSpace(pair[1]))return "两栏未填全，未保存";
+  try{return Save(pair[0],pair[1],false);}
+  catch(FormatException){return "过滤后内容无效或过长，未保存";}
+  catch{return "文本保存失败，请检查本地库";}
  }
  public string Export(){
   var json=new JavaScriptSerializer{MaxJsonLength=int.MaxValue};
@@ -64,12 +89,13 @@ partial class Desk{
   choice.SelectedIndexChanged+=delegate{
    int i=choice.SelectedIndex;if(i<0)return;
    a.Clear();b.Clear();source=null;
-   try{var row=store.Read(paths[i]);a.Text=row[0].Replace("\n","\r\n");b.Text=row[1].Replace("\n","\r\n");source=paths[i];status.Text=row[2]=="1"?"已复核":"待复核 · 快捷键检查稿，可能尚未提交";}catch{status.Text="读取失败，请确认 Windows 账号及文件。";}
+   try{var row=store.Read(paths[i]);a.Text=row[0].Replace("\n","\r\n");b.Text=row[1].Replace("\n","\r\n");source=paths[i];status.Text=row[2]=="1"?"已复核":"待复核 · 自动留存文本，可能尚未提交";}catch{status.Text="读取失败，请确认 Windows 账号及文件。";}
   };
-  var capture=new CheckBox{Text="本次运行时，按检查快捷键成功读取两栏后保存待复核稿",AutoSize=true,Checked=ReportVault.Capture};
-  capture.CheckedChanged+=delegate{
-   if(capture.Checked&&MessageBox.Show("仅在获准的个人 Windows 账号中启用。过滤可能漏掉个人信息，快捷键检查稿可能包含未提交内容。继续？","GCRIS 报告库",MessageBoxButtons.YesNo)!=DialogResult.Yes){capture.Checked=false;return;}
-   ReportVault.Capture=capture.Checked;
+  var capture=new CheckBox{Text="停笔或快捷键检查后保存两栏文本，用于语言统计（默认开）",AutoSize=true,Checked=store.Capture};
+  capture.Click+=delegate{
+   if(capture.Checked&&MessageBox.Show("仅在获准的个人 Windows 账号中启用。过滤可能漏掉个人信息，自动留存文本可能包含未提交内容。继续？","GCRIS 报告库",MessageBoxButtons.YesNo)!=DialogResult.Yes){capture.Checked=false;return;}
+   try{store.Capture=capture.Checked;status.Text=capture.Checked?"两栏文本保存已开启":"两栏文本保存已关闭";}
+   catch{capture.Checked=store.Capture;MessageBox.Show("设置未保存，请检查当前用户目录权限。当前留稿"+(capture.Checked?"开启":"关闭"));}
   };
   Place(page,L("仅本机保存所见和诊断副本。修改不回写 GCRIS。切换记录或离开此页将丢弃未保存编辑。"),Bar(B("预览本稿",()=>{
     reload();try{string f=ReportVault.Filter(x.Text),d=ReportVault.Filter(y.Text);a.Text=f.Replace("\n","\r\n");b.Text=d.Replace("\n","\r\n");status.Text="请检查并删除身份信息后保存。";}catch(FormatException){status.Text="请先在报告核对页填好两栏，每栏最多 12000 字。";}
@@ -90,7 +116,7 @@ partial class Desk{
      if(dlg.ShowDialog()==DialogResult.OK){File.WriteAllText(dlg.FileName,json,new UTF8Encoding(false));status.Text="已导出明文 JSON，请勿外传。";}
     }
    }),capture),status);
-  tabs.SelectedIndexChanged+=delegate{if(tabs.SelectedTab==page.Parent){try{reload();status.Text="本机共有 "+paths.Length+" 条。请在保存前核对两栏及身份信息。";}catch{status.Text="报告库暂不可用。";}}else{a.Clear();b.Clear();source=null;}};
+  tabs.SelectedIndexChanged+=delegate{if(tabs.SelectedTab==page.Parent){try{capture.Checked=store.Capture;reload();status.Text="本机共有 "+paths.Length+" 条。请在保存前核对两栏及身份信息。";}catch{status.Text="报告库暂不可用。";}}else{a.Clear();b.Clear();source=null;}};
  }
 }
 
