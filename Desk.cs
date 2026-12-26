@@ -33,7 +33,7 @@ partial class Desk:Form{
   diff.Text=Tools.Diff(old.Text,x.Text);
  }
  public Desk(string[] pair){
-  Text="RadCheck GCRIS 2.4  ·  个人影像助手";StartPosition=FormStartPosition.CenterScreen;
+  Text="RadCheck GCRIS 2.4 + 规则 3.3  ·  个人影像助手";StartPosition=FormStartPosition.CenterScreen;
   Font=new Font("Microsoft YaHei UI",10);ClientSize=new Size(940,675);MinimumSize=new Size(820,580);
   BackColor=Color.White;Padding=new Padding(15);
   var note=new Label{Height=45,Dock=DockStyle.Top,Text=(pair==null?"手动工作区":"本次检查快照  "+DateTime.Now.ToString("HH:mm:ss"))+"    ·    切换患者后请关闭重开    ·    不回写 GCRIS",ForeColor=Color.Teal};

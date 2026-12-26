@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "findings": "左肺上叶结节10mm。右肺下叶结节12mm。",
+    "impression": "右下肺叶结节12mm；左上肺叶结节10mm。",
+    "target": "OK"
+  },
+  {
+    "id": 2,
+    "findings": "左上肺叶结节10mm。右肺下叶结节12mm。",
+    "impression": "右下肺叶结节10mm；左肺上叶结节12mm。",
+    "target": "SIZE2"
+  },
+  {
+    "id": 3,
+    "findings": "右肾下极囊肿7mm，左肾上极囊肿15mm。",
+    "impression": "左侧肾上极囊肿1.5cm，右侧肾下极囊肿8mm。",
+    "target": "SIZE1"
+  },
+  {
+    "id": 4,
+    "findings": "左肺上叶结节6mm，左肺下叶结节7mm。",
+    "impression": "左肺下叶结节7mm，左肺上叶结节6mm。",
+    "target": "OK"
+  },
+  {
+    "id": 5,
+    "findings": "左肺上叶结节6mm，左肺下叶结节7mm。",
+    "impression": "左肺下叶结节6mm，左肺上叶结节7mm。",
+    "target": "SIZE2"
+  },
+  {
+    "id": 6,
+    "findings": "左肺上叶见结节6mm，左肺上叶见结节9mm。",
+    "impression": "左肺上叶结节9mm，左肺上叶结节6mm。",
+    "target": "SKIP"
+  },
+  {
+    "id": 7,
+    "findings": "双肺多发结节，较大者12mm。",
+    "impression": "双肺多发结节，较大者9mm。",
+    "target": "SKIP"
+  },
+  {
+    "id": 8,
+    "findings": "左肾囊肿，右肾结石。",
+    "impression": "右肾结石，左肾囊肿。",
+    "target": "OK"
+  },
+  {
+    "id": 9,
+    "findings": "左肾囊肿，右肾结石。",
+    "impression": "右肾结石，右肾囊肿。",
+    "target": "SIDE"
+  },
+  {
+    "id": 10,
+    "findings": "左上肺叶小结节。",
+    "impression": "左肺下叶小结节。",
+    "target": "SITE"
+  },
+  {
+    "id": 11,
+    "findings": "左肺上叶未见结节。右肺下叶结节。",
+    "impression": "右下肺叶结节。",
+    "target": "OK"
+  },
+  {
+    "id": 12,
+    "findings": "左侧胸膜增厚。右侧胸腔积液。",
+    "impression": "右胸腔积液。左胸膜增厚。",
+    "target": "OK"
+  },
+  {
+    "id": 13,
+    "findings": "左肺结节。右肾囊肿。",
+    "impression": "左肺结节。右肾囊肿。",
+    "target": "OK"
+  },
+  {
+    "id": 14,
+    "findings": "左肺结节。右肾囊肿。",
+    "impression": "右肺结节。右肾囊肿。",
+    "target": "SIDE"
+  },
+  {
+    "id": 15,
+    "findings": "左肾囊肿。右卵巢囊肿。",
+    "impression": "左肾囊肿。左卵巢囊肿。",
+    "target": "SIDE"
+  },
+  {
+    "id": 16,
+    "findings": "左肾未见结石。右肾结石。",
+    "impression": "右肾结石。",
+    "target": "OK"
+  },
+  {
+    "id": 17,
+    "findings": "右肾上极囊肿5mm，右肾下极囊肿12mm。",
+    "impression": "右肾囊肿6mm。",
+    "target": "SKIP"
+  },
+  {
+    "id": 18,
+    "findings": "左肺结节约6mm。右肺结节约8mm。",
+    "impression": "右肺结节约0.8cm。左肺结节约0.6cm。",
+    "target": "OK"
+  },
+  {
+    "id": 19,
+    "findings": "左肺上叶结节，右肺下叶结节。",
+    "impression": "右肺下叶结节，左肺上叶结节。",
+    "target": "OK"
+  },
+  {
+    "id": 20,
+    "findings": "左肺上叶结节。",
+    "impression": "左肺上叶结节。右肺下叶结节。",
+    "target": "MISSING"
+  }
+]

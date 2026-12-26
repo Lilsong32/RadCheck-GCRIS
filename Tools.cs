@@ -24,11 +24,11 @@ static class Tools {
    if(Regex.IsMatch(t,@"_{2,}|\?{2,}|待填写|XXX|【\s*】"))s.AppendLine("疑似模板占位符残留。");
   }
   if(x.Trim().Length>0&&y.Trim().Length>0){
-   int count;var rules=new LocalRules(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"RadCheck","Lab168"));
+   var rules=new LocalRules(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"RadCheck","Lab168"));
    try{
-    var hits=rules.Check(x,y,out count);
-    s.AppendLine("已唯一匹配 "+count+" 组个人词对，字面冲突 "+hits.Count+" 组。");
-    foreach(dynamic h in hits)s.AppendLine(h.reportFindings+" → "+h.reportConclusions);
+    string status;var hits=ReviewCore.Check(rules,x,y,out status);
+    s.AppendLine(status+" · 提醒 "+hits.Count+" 项，仍需人工复核。");
+    foreach(var h in hits)s.AppendLine(h);
    }catch{s.AppendLine("个人词库读取失败。");}
   }
   return s.ToString();

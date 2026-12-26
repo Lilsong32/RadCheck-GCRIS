@@ -1,6 +1,7 @@
 ﻿using System;
 sealed class IdleGate{
  string a,b;long since;bool delivered;
+ public string[] Ready(long now){return a!=null&&!delivered&&now-since>=1500?new[]{a,b}:null;}
  public string[] LastHandled(){return delivered?new[]{a,b}:null;}
  public bool Same(string[] p){return p!=null&&p[0]==a&&p[1]==b;}
  public void Reset(){a=b=null;delivered=false;}

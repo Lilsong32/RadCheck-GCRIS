@@ -1,0 +1,666 @@
+﻿id	category	canonical	synonyms	parent	side_relevant	bridge_to	strength_or_class	note
+ANA0001	ANAT	脑实质	脑组织|脑内	脑	N			
+ANA0002	ANAT	大脑半球	大脑	脑实质	Y			
+ANA0003	ANAT	额叶	额区	大脑半球	Y			
+ANA0004	ANAT	顶叶		大脑半球	Y			
+ANA0005	ANAT	颞叶	颞区	大脑半球	Y			
+ANA0006	ANAT	枕叶		大脑半球	Y			
+ANA0007	ANAT	岛叶		大脑半球	Y			
+ANA0008	ANAT	基底节区	基底节|豆状核|尾状核|壳核	脑实质	Y			
+ANA0009	ANAT	丘脑	视丘	脑实质	Y			
+ANA0010	ANAT	内囊		脑实质	Y			
+ANA0011	ANAT	外囊		脑实质	Y			
+ANA0012	ANAT	放射冠		脑白质	Y			
+ANA0013	ANAT	半卵圆中心		脑白质	Y			
+ANA0014	ANAT	小脑半球	小脑	脑	Y			
+ANA0015	ANAT	小脑蚓部	蚓部	小脑半球	N			
+ANA0016	ANAT	脑干	脑干区	脑	N			
+ANA0017	ANAT	中脑		脑干	N			
+ANA0018	ANAT	脑桥	桥脑	脑干	N			
+ANA0019	ANAT	延髓		脑干	N			
+ANA0020	ANAT	侧脑室	左右侧脑室|脑室	脑室系统	Y			
+ANA0021	ANAT	第三脑室	三脑室	脑室系统	N			
+ANA0022	ANAT	第四脑室	四脑室	脑室系统	N			
+ANA0023	ANAT	蛛网膜下腔	蛛网膜下间隙	脑膜	N			
+ANA0024	ANAT	硬膜下	硬膜下间隙	脑膜	Y			
+ANA0025	ANAT	硬膜外	硬膜外间隙	脑膜	Y			
+ANA0026	ANAT	脑白质	白质	脑实质	N			
+ANA0027	ANAT	海马	海马区	颞叶	Y			
+ANA0028	ANAT	胼胝体		脑白质	N			
+ANA0029	ANAT	垂体	垂体窝|鞍区	脑	N			
+ANA0030	ANAT	视神经	视神经管段	神经	Y			
+ANA0031	ANAT	听神经	前庭蜗神经	神经	Y			
+ANA0032	ANAT	三叉神经		神经	Y			
+ANA0033	ANAT	面神经		神经	Y			
+ANA0034	ANAT	上颌窦	上颌窦腔	鼻窦	Y			
+ANA0035	ANAT	筛窦		鼻窦	Y			
+ANA0036	ANAT	额窦		鼻窦	Y			
+ANA0037	ANAT	蝶窦		鼻窦	N			
+ANA0038	ANAT	鼻腔	鼻道|鼻甲	鼻部	Y			
+ANA0039	ANAT	鼻咽	鼻咽部	咽部	N			
+ANA0040	ANAT	口咽		咽部	N			
+ANA0041	ANAT	喉	喉部|声门	咽部	N			
+ANA0042	ANAT	声带	真假声带	喉	Y			
+ANA0043	ANAT	腮腺	腮腺区	唾液腺	Y			
+ANA0044	ANAT	颌下腺	下颌下腺	唾液腺	Y			
+ANA0045	ANAT	舌下腺		唾液腺	Y			
+ANA0046	ANAT	甲状腺	甲状腺腺体	颈部	Y			
+ANA0047	ANAT	甲状腺峡部	峡部	甲状腺	N			
+ANA0048	ANAT	颈部淋巴结	颈部肿大淋巴结	淋巴结	Y			
+ANA0049	ANAT	颌下淋巴结	颌下区淋巴结	淋巴结	Y			
+ANA0050	ANAT	颈动脉	颈总动脉	血管	Y			
+ANA0051	ANAT	颈内动脉	颈内动脉C1-C7段	颈动脉	Y			
+ANA0052	ANAT	颈外动脉		颈动脉	Y			
+ANA0053	ANAT	椎动脉	椎动脉V1-V4段	血管	Y			
+ANA0054	ANAT	颈静脉	颈内静脉	血管	Y			
+ANA0055	ANAT	眼眶	眶内|眶壁	眼部	Y			
+ANA0056	ANAT	眼球	球内|玻璃体	眼部	Y			
+ANA0057	ANAT	颞下颌关节	髁突|关节结节	关节	Y			
+ANA0058	ANAT	气管	气管腔	气道	N			
+ANA0059	ANAT	主支气管	左主支气管|右主支气管	气道	Y			
+ANA0060	ANAT	叶支气管		气道	Y			
+ANA0061	ANAT	段支气管		气道	Y			
+ANA0062	ANAT	肺	肺野|双肺|两肺	胸部	Y			
+ANA0063	ANAT	肺上叶	上叶	肺	Y			
+ANA0064	ANAT	肺中叶	中叶	肺	Y			
+ANA0065	ANAT	肺下叶	下叶	肺	Y			
+ANA0066	ANAT	肺段	尖段|后段|前段|尖后段|上舌段|下舌段|背段|内基底段|前基底段|外基底段|后基底段	肺	Y			
+ANA0067	ANAT	肺门	肺门区	肺	Y			
+ANA0068	ANAT	纵隔	纵隔区	胸部	N			
+ANA0069	ANAT	纵隔淋巴结	纵隔多发淋巴结	淋巴结	Y			
+ANA0070	ANAT	心包	心包腔	心脏	N			
+ANA0071	ANAT	心脏	心影	胸部	N			
+ANA0072	ANAT	冠状动脉	前降支|回旋支|右冠状动脉	心脏	Y			
+ANA0073	ANAT	主动脉	升主动脉|主动脉弓|降主动脉|腹主动脉	大血管	N			
+ANA0074	ANAT	肺动脉	肺动脉主干|左右肺动脉	大血管	Y			
+ANA0075	ANAT	上腔静脉		大血管	N			
+ANA0076	ANAT	胸膜	胸膜腔|脏层胸膜|壁层胸膜	胸部	Y			
+ANA0077	ANAT	胸腔	胸腔内	胸部	Y			
+ANA0078	ANAT	肋骨	肋弓|第X肋骨	骨骼	Y			
+ANA0079	ANAT	胸骨		骨骼	N			
+ANA0080	ANAT	胸椎	胸段椎体	脊柱	Y			
+ANA0081	ANAT	乳腺	乳房|腺体	胸部	Y			
+ANA0082	ANAT	腋窝淋巴结	腋下淋巴结	淋巴结	Y			
+ANA0083	ANAT	食管	食管壁|食管腔	消化道	N			
+ANA0084	ANAT	肝	肝脏|肝实质	腹部	N			
+ANA0085	ANAT	肝左叶	左半肝	肝	N			
+ANA0086	ANAT	肝右叶	右半肝	肝	N			
+ANA0087	ANAT	尾状叶		肝	N			
+ANA0088	ANAT	肝门	肝门区	肝	N			
+ANA0089	ANAT	胆囊	胆囊腔|胆囊壁	胆道	N			
+ANA0090	ANAT	胆总管	胆总管上段|胆总管下段	胆道	N			
+ANA0091	ANAT	肝内胆管	肝内胆管扩张	胆道	Y			
+ANA0092	ANAT	门静脉	门静脉主干	肝血管	N			
+ANA0093	ANAT	肝静脉	肝中静脉|肝右静脉|肝左静脉	肝血管	N			
+ANA0094	ANAT	胰腺	胰体尾|胰头	腹部	N			
+ANA0095	ANAT	脾	脾脏	腹部	N			
+ANA0096	ANAT	胃	胃壁|胃腔	消化道	N			
+ANA0097	ANAT	十二指肠	十二指肠降段	消化道	N			
+ANA0098	ANAT	空肠	小肠	消化道	N			
+ANA0099	ANAT	回肠	末端回肠	消化道	N			
+ANA0100	ANAT	结肠	升结肠|横结肠|降结肠	消化道	N			
+ANA0101	ANAT	乙状结肠		结肠	N			
+ANA0102	ANAT	直肠	直肠壁	消化道	N			
+ANA0103	ANAT	阑尾	阑尾区	消化道	N			
+ANA0104	ANAT	肠系膜	肠系膜区	腹部	N			
+ANA0105	ANAT	腹膜后	腹膜后间隙	腹部	N			
+ANA0106	ANAT	下腔静脉		大血管	N			
+ANA0107	ANAT	肾上腺	肾上腺区	腹部	Y			
+ANA0108	ANAT	肾	肾脏|双侧肾	腹部	Y			
+ANA0109	ANAT	肾盂	肾盂腔	肾	Y			
+ANA0110	ANAT	肾盏	肾盏区	肾	Y			
+ANA0111	ANAT	肾窦	肾窦区	肾	Y			
+ANA0112	ANAT	肾周	肾周间隙|肾周脂肪	肾	Y			
+ANA0113	ANAT	输尿管	输尿管上段|输尿管中段|输尿管下段|输尿管末端	泌尿系	Y			
+ANA0114	ANAT	膀胱	膀胱壁|膀胱腔	泌尿系	N			
+ANA0115	ANAT	前列腺	前列腺腺体	泌尿系	N			
+ANA0116	ANAT	精囊腺	精囊	泌尿系	Y			
+ANA0117	ANAT	睾丸	睾丸鞘膜|附睾	泌尿系	Y			
+ANA0118	ANAT	子宫	子宫体|子宫壁	女性生殖	N			
+ANA0119	ANAT	宫颈	子宫颈	女性生殖	N			
+ANA0120	ANAT	宫腔	子宫内膜腔	子宫	N			
+ANA0121	ANAT	内膜	子宫内膜	子宫	N			
+ANA0122	ANAT	肌层	子宫肌层	子宫	N			
+ANA0123	ANAT	卵巢	卵巢区	女性生殖	Y			
+ANA0124	ANAT	输卵管	输卵管区	女性生殖	Y			
+ANA0125	ANAT	附件区	双附件区	女性生殖	Y			
+ANA0126	ANAT	阴道	阴道壁	女性生殖	N			
+ANA0127	ANAT	盆壁	盆壁软组织	盆腔	Y			
+ANA0128	ANAT	腹股沟	腹股沟区	腹壁	Y			
+ANA0129	ANAT	疝囊	疝内容物	腹壁	Y			
+ANA0130	ANAT	颅骨	颅板	骨骼	Y			
+ANA0131	ANAT	颈椎	颈段|C1-C7	脊柱	Y			
+ANA0132	ANAT	腰椎	腰段|L1-L5	脊柱	Y			
+ANA0133	ANAT	骶骨	骶椎	脊柱	N			
+ANA0134	ANAT	尾骨		脊柱	N			
+ANA0135	ANAT	椎体	椎体骨质	脊柱	Y			
+ANA0136	ANAT	椎弓	椎弓根|椎板	椎体	Y			
+ANA0137	ANAT	椎管	椎管腔	脊柱	N			
+ANA0138	ANAT	椎间盘	C2/3-C7/S1各节段	脊柱	Y			
+ANA0139	ANAT	棘突	附件	椎体	Y			
+ANA0140	ANAT	骨盆	骨盆环	骨骼	N			
+ANA0141	ANAT	髂骨	髂骨翼	骨盆	Y			
+ANA0142	ANAT	骶髂关节		骨盆	Y			
+ANA0143	ANAT	髋关节	髋臼|关节腔	关节	Y			
+ANA0144	ANAT	股骨头	股骨头颈	髋关节	Y			
+ANA0145	ANAT	股骨颈		股骨	Y			
+ANA0146	ANAT	股骨干	股骨中下段	股骨	Y			
+ANA0147	ANAT	膝关节	膝	关节	Y			
+ANA0148	ANAT	髌骨	髌股关节	膝关节	Y			
+ANA0149	ANAT	半月板	内侧半月板|外侧半月板|半月板前后角	膝关节	Y			
+ANA0150	ANAT	交叉韧带	前交叉韧带|后交叉韧带	膝关节	N			
+ANA0151	ANAT	侧副韧带	内侧副韧带|外侧副韧带	膝关节	Y			
+ANA0152	ANAT	胫腓骨	胫骨上段|腓骨头	骨骼	Y			
+ANA0153	ANAT	踝关节	踝|踝部	关节	Y			
+ANA0154	ANAT	距骨		足部	Y			
+ANA0155	ANAT	跟骨		足部	Y			
+ANA0156	ANAT	足舟骨		足部	Y			
+ANA0157	ANAT	肩关节	肩|盂肱关节	关节	Y			
+ANA0158	ANAT	肩锁关节		肩关节	Y			
+ANA0159	ANAT	肱骨	肱骨上段|外科颈	骨骼	Y			
+ANA0160	ANAT	肘关节	肘	关节	Y			
+ANA0161	ANAT	桡骨	桡骨远端	骨骼	Y			
+ANA0162	ANAT	尺骨	尺骨近端	骨骼	Y			
+ANA0163	ANAT	腕关节	腕|腕骨	关节	Y			
+ANA0164	ANAT	掌骨		手部	Y			
+ANA0165	ANAT	指骨	指间关节	手部	Y			
+ANA0166	ANAT	锁骨		骨骼	Y			
+ANA0167	ANAT	肩胛骨		骨骼	Y			
+ANA0168	ANAT	肌腱	腱性结构	软组织	Y			
+ANA0169	ANAT	韧带		软组织	Y			
+ANA0170	ANAT	关节腔	关节间隙	关节	Y			
+ANA0171	ANAT	软组织	周围软组织|肌群		Y			
+ANA0172	ANAT	肌肉	肌间隙	软组织	Y			
+ANA0173	ANAT	脂肪间隙	脂肪间隙模糊	软组织	N			
+ANA0174	ANAT	脑	颅内|全脑		N			
+ANA0175	ANAT	脑室系统			N			
+ANA0176	ANAT	脑膜	硬脑膜|软脑膜		N			
+ANA0177	ANAT	神经	周围神经|神经根		N			
+ANA0178	ANAT	脊髓	脊髓实质	神经	N			
+ANA0179	ANAT	鼻窦	鼻旁窦|副鼻窦		N			
+ANA0180	ANAT	鼻部			N			
+ANA0181	ANAT	咽部			N			
+ANA0182	ANAT	唾液腺	涎腺		N			
+ANA0183	ANAT	颈部	颈区		N			
+ANA0184	ANAT	淋巴结	淋巴结区		N			
+ANA0185	ANAT	血管	血管结构		N			
+ANA0186	ANAT	大血管		血管	N			
+ANA0187	ANAT	肝血管		血管	N			
+ANA0188	ANAT	眼部			N			
+ANA0189	ANAT	关节	关节结构	骨骼	N			
+ANA0190	ANAT	骨骼	骨结构		N			
+ANA0191	ANAT	脊柱	椎体|椎柱	骨骼	N			
+ANA0192	ANAT	骨关节	骨与关节		N			
+ANA0193	ANAT	股骨	股骨干	骨骼	Y			
+ANA0194	ANAT	手部	腕掌指	骨骼	Y			
+ANA0195	ANAT	足部	足踝	骨骼	Y			
+ANA0196	ANAT	骨髓	骨髓腔	骨骼	N			
+ANA0197	ANAT	气道	气管支气管		N			
+ANA0198	ANAT	胸部			N			
+ANA0199	ANAT	腹部	腹腔脏器		N			
+ANA0200	ANAT	腹腔	腹膜腔	腹部	N			
+ANA0201	ANAT	腹壁	腹壁结构	腹部	N			
+ANA0202	ANAT	盆腔	骨盆腔		N			
+ANA0203	ANAT	消化	消化道|胃肠		N			
+ANA0204	ANAT	肠管	肠襻|小肠|结肠	消化	N			
+ANA0205	ANAT	胆道	胆管|胆系	消化	N			
+ANA0206	ANAT	胆囊周围	胆囊床	胆道	N			
+ANA0207	ANAT	胰	胰腺	消化	N			
+ANA0208	ANAT	呼吸系统	肺部		N			
+ANA0209	ANAT	泌尿	泌尿系|泌尿道		N			
+ANA0210	ANAT	循环	心血管系统		N			
+ANA0211	ANAT	女性生殖	妇科|女性生殖系统		N			
+ANA0212	ANAT	内分泌	内分泌腺		N			
+ANA0213	ANAT	耳鼻喉	五官		N			
+ANA0214	ANAT	皮肤	体表皮肤		N			
+ANA0215	ANAT	多部位	多处|全身多处		N			
+SIG0216	SIGN	结节	小结节|微小结节|结节影|类结节	肺|甲状腺|乳腺|肾|肾上腺|肝				软组织|肺|腺体
+SIG0217	SIGN	肺结节	肺内结节|肺部结节	肺				肺
+SIG0218	SIGN	磨玻璃结节	磨玻璃影|GGO|亚实性结节|部分实性结节|毛玻璃结节|毛玻璃影	肺				肺
+SIG0219	SIGN	实性结节	实性小结节	肺				肺
+SIG0220	SIGN	肿块	肿块影|占位性病变	多部位				软组织
+SIG0221	SIGN	团块	团块影|团块状影	多部位				软组织
+SIG0222	SIGN	占位	占位病变|占位灶	多部位				软组织
+SIG0223	SIGN	囊肿	囊性灶|囊性病变|无回声区	肝|肾|卵巢|胰腺|上颌窦|半月板				囊性
+SIG0224	SIGN	息肉	息肉样病变|胆囊息肉	胆囊|结肠|胃|宫腔				表面突起
+SIG0225	SIGN	结石	强回声|钙化结节|结石影	胆囊|肾|输尿管|膀胱|胆总管|前列腺|涎腺				钙化
+SIG0226	SIGN	钙化灶	钙化|点状钙化|粗大钙化|弧形钙化	多部位				钙化
+SIG0227	SIGN	积液	液体信号|液性暗区|水样密度	胸腔|心包|腹腔|盆腔|关节腔|胆囊周围				液性
+SIG0228	SIGN	胸腔积液	胸水|胸腔少量积液|胸膜腔积液	胸腔				液性
+SIG0229	SIGN	心包积液	心包腔积液	心包				液性
+SIG0230	SIGN	腹腔积液	腹水|盆腹腔积液	腹腔|盆腔				液性
+SIG0231	SIGN	盆腔积液	盆腔少量积液	盆腔				液性
+SIG0232	SIGN	假性囊肿	包裹性积液	胰腺|腹腔				液性
+SIG0233	SIGN	气胸	气胸带|胸膜腔积气	胸腔				气体
+SIG0234	SIGN	皮下气肿	皮下积气	软组织				气体
+SIG0235	SIGN	气腹	腹腔游离气体	腹腔				气体
+SIG0236	SIGN	气液平	液气平面	肠管|脓肿|胃				混合
+SIG0237	SIGN	胸膜增厚	胸膜增厚粘连|局限性胸膜增厚	胸膜				纤维
+SIG0238	SIGN	支气管扩张	支气管扩张伴感染|柱状扩张|囊状扩张	肺				气道
+SIG0239	SIGN	肺不张	膨胀不全|肺叶不张|段性不张	肺				气道
+SIG0240	SIGN	实变	实变影|大片状高密度影|肺泡实变	肺				渗出
+SIG0241	SIGN	磨玻璃影	磨玻璃样密度影|GGO片	肺				渗出
+SIG0242	SIGN	斑片影	斑片状影|斑片状高密度影|絮状影	肺|肝|脾|脑				渗出
+SIG0243	SIGN	条索影	纤维条索|条片状影|线状影	肺|肝				纤维
+SIG0244	SIGN	网状影	网格影|网格状改变	肺				间质
+SIG0245	SIGN	蜂窝影	蜂窝状改变	肺				间质
+SIG0246	SIGN	空洞	空洞形成|厚壁空洞|薄壁空洞	肺|脑|肾|肝				坏死
+SIG0247	SIGN	空腔	空腔病变	肺				坏死
+SIG0248	SIGN	结节样强化	明显强化结节	肝|肾|甲状腺|乳腺				强化
+SIG0249	SIGN	环形强化	环状强化|边缘强化	脑|肝|脓肿				强化
+SIG0250	SIGN	不均匀强化	强化不均|不均匀明显强化	多部位				强化
+SIG0251	SIGN	渐进性强化	延迟强化	肝|血管瘤				强化
+SIG0252	SIGN	低密度灶	低密度影|低密度区	肝|肾|脑|脾|胰				密度
+SIG0253	SIGN	高密度影	高密度灶|密度增高影	脑|肺|肝|肾				密度
+SIG0254	SIGN	等密度	等密度影	多部位				密度
+SIG0255	SIGN	混杂密度	密度不均|混杂信号	多部位				密度
+SIG0256	SIGN	低回声	低回声区|低回声结节	甲状腺|乳腺|肝|子宫|淋巴结				超声
+SIG0257	SIGN	高回声	高回声灶|强回声斑	肝|肾|胆囊|甲状腺				超声
+SIG0258	SIGN	无回声	无回声区|液性暗区	多部位				超声
+SIG0259	SIGN	混合回声	囊实性回声|不均质回声	甲状腺|卵巢|子宫|乳腺				超声
+SIG0260	SIGN	T1WI高信号	T1高信号	脑|肝|脊柱				MRI
+SIG0261	SIGN	T2WI高信号	T2高信号|长T2信号	脑|脊髓|关节|软组织				MRI
+SIG0262	SIGN	弥散受限	DWI高信号|ADC低信号	脑|脓肿|肿瘤				MRI
+SIG0263	SIGN	水肿	脑水肿|骨髓水肿|软组织水肿|周围水肿	脑|骨髓|软组织				渗出
+SIG0264	SIGN	出血	出血灶|血肿形成|急性血肿	脑|腹腔|软组织|关节				血液
+SIG0265	SIGN	血肿	硬膜下血肿|硬膜外血肿|肌内血肿	脑|软组织				血液
+SIG0266	SIGN	软化灶	脑软化灶|软化灶形成	脑				陈旧
+SIG0267	SIGN	缺血灶	缺血性改变|腔隙灶	脑				缺血
+SIG0268	SIGN	梗死灶	脑梗死灶|新发梗死	脑|脾|肾				缺血
+SIG0269	SIGN	脱髓鞘	脱髓鞘灶|白质脱髓鞘改变	脑白质				脱髓鞘
+SIG0270	SIGN	脑萎缩	脑沟增宽|脑室扩大伴脑沟增宽	脑				退变
+SIG0271	SIGN	脑积水	脑室扩张|脑室系统扩张	脑室系统				积液
+SIG0272	SIGN	中线移位	中线结构移位|占位效应	脑				占位效应
+SIG0273	SIGN	脑疝	小脑幕切迹疝|枕骨大孔疝	脑				占位效应
+SIG0274	SIGN	椎间盘膨出	椎间盘膨隆|膨出	椎间盘				退变
+SIG0275	SIGN	椎间盘突出	椎间盘突出（后中央型|旁中央型|椎间孔型）	椎间盘				退变
+SIG0276	SIGN	椎间盘脱出	脱出|游离髓核	椎间盘				退变
+SIG0277	SIGN	椎管狭窄	椎管狭窄（骨性|黄韧带肥厚）	椎管				退变
+SIG0278	SIGN	骨质增生	骨赘|骨刺|骨质增生硬化	脊柱|关节				退变
+SIG0279	SIGN	骨质破坏	溶骨性破坏|虫蚀样破坏	骨骼				破坏
+SIG0280	SIGN	骨折	骨折线|骨皮质断裂|骨裂|压缩性骨折	骨骼				外伤
+SIG0281	SIGN	骨不连	骨折不愈合|延迟愈合	骨骼				外伤
+SIG0282	SIGN	骨膜反应	葱皮样骨膜反应|Codman三角	骨骼				肿瘤
+SIG0283	SIGN	骨髓水肿	骨髓信号异常	骨髓				渗出
+SIG0284	SIGN	关节积液	关节腔积液|关节内积液	关节				液性
+SIG0285	SIGN	滑膜增厚	滑膜增生|滑膜强化	关节				炎症
+SIG0286	SIGN	关节间隙狭窄	关节间隙变窄	关节				退变
+SIG0287	SIGN	半月板撕裂	半月板损伤|半月板信号增高	半月板				外伤
+SIG0288	SIGN	韧带损伤	韧带撕裂|韧带信号增高	韧带				外伤
+SIG0289	SIGN	肌腱损伤	肌腱撕裂|肌腱变性	肌腱				外伤
+SIG0290	SIGN	淋巴结增大	淋巴结肿大|肿大淋巴结	淋巴结				增生
+SIG0291	SIGN	淋巴结钙化	淋巴结钙化灶	淋巴结				钙化
+SIG0292	SIGN	胆管扩张	肝内胆管扩张|胆总管扩张	胆道				梗阻
+SIG0293	SIGN	肾盂扩张	肾盏扩张|肾盂肾盏扩张|肾盂分离	肾				梗阻
+SIG0294	SIGN	输尿管扩张	输尿管积水|输尿管扩张积水	输尿管				梗阻
+SIG0295	SIGN	膀胱壁增厚	膀胱壁弥漫增厚	膀胱				炎症
+SIG0296	SIGN	前列腺增大	前列腺体积增大|前列腺增生	前列腺				增生
+SIG0297	SIGN	子宫增大	子宫体积增大	子宫				增生
+SIG0298	SIGN	内膜增厚	子宫内膜增厚	内膜				增生
+SIG0299	SIGN	卵巢囊肿	卵巢囊性灶|生理性囊肿	卵巢				囊性
+SIG0300	SIGN	附件区包块	附件区占位|附件区囊实性包块	附件区				占位
+SIG0301	SIGN	肠壁增厚	肠壁水肿增厚	消化道				炎症
+SIG0302	SIGN	肠梗阻	肠管扩张伴气液平	消化道				梗阻
+SIG0303	SIGN	憩室	憩室影|结肠憩室	消化道				结构
+SIG0304	SIGN	龛影	溃疡龛影	消化道				结构
+SIG0305	SIGN	肺气肿	肺气肿改变|肺过度充气	肺				气道
+SIG0306	SIGN	肺大疱	肺大泡|疱性肺气肿	肺				气道
+SIG0307	SIGN	支气管充气征	空气支气管征	肺				渗出
+SIG0308	SIGN	树芽征	树芽样改变	肺				气道播散
+SIG0309	SIGN	晕征	晕轮征	肺				出血
+SIG0310	SIGN	反晕征	反晕轮征	肺				机化
+SIG0311	SIGN	分叶	分叶状|深分叶	结节|肿块				形态
+SIG0312	SIGN	毛刺	毛刺征|短毛刺	结节|肿块				形态
+SIG0313	SIGN	胸膜凹陷	胸膜凹陷征|胸膜牵拉	胸膜|结节				形态
+SIG0314	SIGN	血管集束	血管集束征	肺				形态
+SIG0315	SIGN	空泡征	空泡征象	结节				形态
+SIG0316	SIGN	支气管截断	支气管截断征	肺				气道
+SIG0317	SIGN	条状强化	血管样强化	肝|肾				强化
+SIG0318	SIGN	动脉期强化	早期强化|快进	肝|肾|甲状腺				强化
+SIG0319	SIGN	廓清	快出|静脉期廓清	肝|肾				强化
+SIG0320	SIGN	斑点状钙化	点状钙化	甲状腺|乳腺|淋巴结				钙化
+SIG0321	SIGN	蛋壳样钙化	环形钙化	淋巴结|囊肿				钙化
+SIG0322	SIGN	液液平	液脂平面	囊肿|胸腔				混合
+SIG0323	SIGN	假包膜	包膜|包膜强化	肿瘤				形态
+SIG0324	SIGN	角化灶	角化	皮肤				形态
+DIS0325	DISEASE	肺炎	肺部感染|炎性病变|感染性病变	呼吸系统				
+DIS0326	DISEASE	病毒性肺炎	病毒性感染	呼吸系统				
+DIS0327	DISEASE	肺结核	继发性肺结核|结核球|干酪性肺炎	呼吸系统				
+DIS0328	DISEASE	肺真菌病	曲霉菌病|隐球菌病	呼吸系统				
+DIS0329	DISEASE	肺脓肿	肺化脓性感染	呼吸系统				
+DIS0330	DISEASE	肺腺癌	腺癌|浸润性腺癌	肿瘤				
+DIS0331	DISEASE	肺鳞癌	鳞状细胞癌	肿瘤				
+DIS0332	DISEASE	小细胞肺癌	小细胞癌	肿瘤				
+DIS0333	DISEASE	肺转移瘤	转移瘤|肺转移	肿瘤				
+DIS0334	DISEASE	肺结节病	结节病	呼吸系统				
+DIS0335	DISEASE	尘肺	矽肺	职业性				
+DIS0336	DISEASE	间质性肺病	间质性肺炎|特发性肺纤维化|IPF	呼吸系统				
+DIS0337	DISEASE	肺栓塞	肺动脉栓塞	血管				
+DIS0338	DISEASE	肺水肿	间质性肺水肿|肺泡性肺水肿	循环				
+DIS0339	DISEASE	慢性阻塞性肺疾病	慢阻肺|COPD	呼吸系统				
+DIS0340	DISEASE	肺大疱破裂	自发性气胸	呼吸系统				
+DIS0341	DISEASE	胸膜炎	胸膜炎症|结核性胸膜炎	胸膜				
+DIS0342	DISEASE	纵隔肿瘤	前纵隔占位|纵隔占位	肿瘤				
+DIS0343	DISEASE	胸腺瘤	胸腺占位	肿瘤				
+DIS0344	DISEASE	淋巴瘤	恶性淋巴瘤|淋巴瘤浸润	肿瘤				
+DIS0345	DISEASE	淋巴结转移	转移性淋巴结	肿瘤				
+DIS0346	DISEASE	冠状动脉粥样硬化	冠脉钙化|冠脉狭窄	循环				
+DIS0347	DISEASE	心肌梗死	急性心肌梗死|陈旧性心肌梗死	循环				
+DIS0348	DISEASE	心包积液	心包腔积液	循环				
+DIS0349	DISEASE	主动脉瘤	主动脉扩张伴瘤样形成	血管				
+DIS0350	DISEASE	主动脉夹层	主动脉内膜片|真假腔	血管				
+DIS0351	DISEASE	脑梗死	急性脑梗死|腔隙性脑梗死|缺血性脑卒中|脑梗塞|腔隙性脑梗塞|脑梗	神经				
+DIS0352	DISEASE	脑出血	脑实质出血|高血压性脑出血	神经				
+DIS0353	DISEASE	蛛网膜下腔出血	SAH	神经				
+DIS0354	DISEASE	脑动脉瘤	颅内动脉瘤	神经				
+DIS0355	DISEASE	脑血管狭窄	颅内动脉狭窄|颈动脉狭窄	神经				
+DIS0356	DISEASE	脑白质病变	白质脱髓鞘|脑小血管病	神经				
+DIS0357	DISEASE	脑萎缩	老年性脑改变	神经				
+DIS0358	DISEASE	脑积水	交通性脑积水|梗阻性脑积水	神经				
+DIS0359	DISEASE	颅内占位	颅内占位性病变	神经				
+DIS0360	DISEASE	脑膜瘤	脑膜瘤可能	肿瘤				
+DIS0361	DISEASE	胶质瘤	胶质细胞瘤|高级别胶质瘤	肿瘤				
+DIS0362	DISEASE	脑转移瘤	多发脑转移	肿瘤				
+DIS0363	DISEASE	垂体瘤	垂体大腺瘤|垂体微腺瘤	肿瘤				
+DIS0364	DISEASE	听神经瘤	前庭神经鞘瘤	肿瘤				
+DIS0365	DISEASE	鼻窦炎	上颌窦炎|全组鼻窦炎|鼻窦炎性病变	耳鼻喉				
+DIS0366	DISEASE	鼻息肉	鼻腔息肉	耳鼻喉				
+DIS0367	DISEASE	乳突炎	中耳乳突炎|乳突积液	耳鼻喉				
+DIS0368	DISEASE	腺样体肥大	腺样体增生	耳鼻喉				
+DIS0369	DISEASE	甲状腺结节	甲状腺结节（TI-RADS分类）	内分泌				
+DIS0370	DISEASE	甲状腺癌	乳头状癌|甲状腺恶性肿瘤	肿瘤				
+DIS0371	DISEASE	桥本甲状腺炎	慢性淋巴细胞性甲状腺炎	内分泌				
+DIS0372	DISEASE	腮腺肿瘤	腮腺混合瘤|沃辛瘤	肿瘤				
+DIS0373	DISEASE	颌下腺炎	颌下腺炎症|涎石伴炎症	炎症				
+DIS0374	DISEASE	颈部淋巴结炎	反应性淋巴结增生	炎症				
+DIS0375	DISEASE	骨关节炎	退行性骨关节病|骨关节退变	骨关节				
+DIS0376	DISEASE	类风湿关节炎	RA|侵蚀性关节炎	骨关节				
+DIS0377	DISEASE	强直性脊柱炎	AS|竹节样脊柱	骨关节				
+DIS0378	DISEASE	骶髂关节炎	骶髂关节面侵蚀	骨关节				
+DIS0379	DISEASE	腰椎间盘突出症	椎间盘突出伴神经根受压	脊柱				
+DIS0380	DISEASE	腰椎管狭窄症	退变性椎管狭窄	脊柱				
+DIS0381	DISEASE	脊柱退行性变	脊椎退变|骨质增生	脊柱				
+DIS0382	DISEASE	脊柱侧弯	脊柱侧凸	脊柱				
+DIS0383	DISEASE	骨质疏松	骨密度减低|骨质稀疏	骨关节				
+DIS0384	DISEASE	骨肿瘤	原发性骨肿瘤|骨巨细胞瘤|骨软骨瘤	肿瘤				
+DIS0385	DISEASE	骨转移瘤	骨转移	肿瘤				
+DIS0386	DISEASE	骨髓炎	化脓性骨髓炎|慢性骨髓炎	感染				
+DIS0387	DISEASE	股骨头坏死	股骨头缺血性坏死|AVN	骨关节				
+DIS0388	DISEASE	半月板损伤	半月板撕裂	骨关节				
+DIS0389	DISEASE	交叉韧带损伤	前交叉韧带断裂	骨关节				
+DIS0390	DISEASE	肩袖损伤	肩袖撕裂|冈上肌腱撕裂	骨关节				
+DIS0391	DISEASE	腱鞘炎	腱鞘积液|狭窄性腱鞘炎	骨关节				
+DIS0392	DISEASE	脂肪肝	肝脂肪浸润|肝脏脂肪变性	消化				
+DIS0393	DISEASE	肝硬化	肝硬化伴门脉高压|结节性肝硬化	消化				
+DIS0394	DISEASE	肝囊肿	肝囊肿（单纯性）	消化				
+DIS0395	DISEASE	肝血管瘤	肝海绵状血管瘤	肿瘤				
+DIS0396	DISEASE	肝癌	肝细胞癌|HCC|原发性肝癌	肿瘤				
+DIS0397	DISEASE	肝转移瘤	肝转移	肿瘤				
+DIS0398	DISEASE	胆囊结石	胆囊内结石|胆囊多发结石	消化				
+DIS0399	DISEASE	胆囊炎	急性胆囊炎|慢性胆囊炎	消化				
+DIS0400	DISEASE	胆囊息肉	胆囊息肉样病变	消化				
+DIS0401	DISEASE	胆管结石	胆总管结石|肝内胆管结石	消化				
+DIS0402	DISEASE	胆道梗阻	胆道梗阻性扩张	消化				
+DIS0403	DISEASE	胰腺炎	急性胰腺炎|慢性胰腺炎	消化				
+DIS0404	DISEASE	胰腺癌	胰头癌|胰腺恶性肿瘤	肿瘤				
+DIS0405	DISEASE	胰腺囊肿	胰腺假性囊肿|IPMN	消化				
+DIS0406	DISEASE	脾大	脾脏增大	消化				
+DIS0407	DISEASE	脾梗死	脾脏梗死灶	消化				
+DIS0408	DISEASE	食管癌	食管恶性肿瘤	肿瘤				
+DIS0409	DISEASE	胃癌	胃恶性肿瘤|胃壁增厚伴溃疡	肿瘤				
+DIS0410	DISEASE	结直肠癌	结肠癌|直肠癌	肿瘤				
+DIS0411	DISEASE	肠梗阻	机械性肠梗阻|麻痹性肠梗阻	消化				
+DIS0412	DISEASE	阑尾炎	急性阑尾炎|阑尾增粗	消化				
+DIS0413	DISEASE	憩室炎	结肠憩室伴炎症	消化				
+DIS0414	DISEASE	腹股沟疝	斜疝|直疝|股疝	外科				
+DIS0415	DISEASE	腹膜转移	腹膜腔种植转移	肿瘤				
+DIS0416	DISEASE	肾结石	肾盂结石|肾盏结石|肾内结石	泌尿				
+DIS0417	DISEASE	肾囊肿	单纯性肾囊肿|肾盂旁囊肿	泌尿				
+DIS0418	DISEASE	肾积水	肾盂积水|梗阻性肾积水	泌尿				
+DIS0419	DISEASE	肾癌	肾细胞癌|透明细胞癌	肿瘤				
+DIS0420	DISEASE	肾盂癌	尿路上皮癌	肿瘤				
+DIS0421	DISEASE	肾错构瘤	血管平滑肌脂肪瘤|AML	肿瘤				
+DIS0422	DISEASE	肾萎缩	肾脏体积缩小	泌尿				
+DIS0423	DISEASE	输尿管结石	输尿管上段结石|输尿管中段结石|输尿管下段结石	泌尿				
+DIS0424	DISEASE	膀胱结石	膀胱内结石	泌尿				
+DIS0425	DISEASE	膀胱炎	膀胱炎性病变|膀胱壁增厚毛糙	炎症				
+DIS0426	DISEASE	膀胱癌	膀胱尿路上皮癌	肿瘤				
+DIS0427	DISEASE	前列腺增生	前列腺增生症|BPH	泌尿				
+DIS0428	DISEASE	前列腺癌	前列腺恶性肿瘤	肿瘤				
+DIS0429	DISEASE	子宫肌瘤	子宫平滑肌瘤|肌壁间肌瘤|浆膜下肌瘤	妇科				
+DIS0430	DISEASE	子宫腺肌病	子宫腺肌症|局限性腺肌病（腺肌瘤）	妇科				
+DIS0431	DISEASE	子宫内膜癌	子宫内膜恶性肿瘤	肿瘤				
+DIS0432	DISEASE	宫颈癌	宫颈恶性肿瘤	肿瘤				
+DIS0433	DISEASE	卵巢囊肿	卵巢单纯性囊肿|巧克力囊肿	妇科				
+DIS0434	DISEASE	卵巢肿瘤	卵巢囊实性肿瘤	肿瘤				
+DIS0435	DISEASE	异位妊娠	宫外孕|输卵管妊娠	妇科				
+DIS0436	DISEASE	盆腔炎	盆腔炎性疾病|输卵管积水	妇科				
+DIS0437	DISEASE	乳腺增生	乳腺增生症|腺体致密	乳腺				
+DIS0438	DISEASE	乳腺纤维腺瘤	纤维腺瘤	肿瘤				
+DIS0439	DISEASE	乳腺癌	乳腺恶性肿瘤|浸润性导管癌	肿瘤				
+DIS0440	DISEASE	乳腺炎	哺乳期乳腺炎|乳腺脓肿	炎症				
+DIS0441	DISEASE	鞘膜积液	睾丸鞘膜积液	泌尿				
+DIS0442	DISEASE	附睾炎	附睾炎症	炎症				
+TER0443	TERM	肿瘤					CATEGORY	疾病分类节点
+TER0444	TERM	炎症					CATEGORY	疾病分类节点
+TER0445	TERM	脓肿					CATEGORY	疾病分类节点
+TER0446	TERM	感染					CATEGORY	疾病分类节点
+TER0447	TERM	职业性					CATEGORY	疾病分类节点
+TER0448	TERM	外科					CATEGORY	疾病分类节点
+TER0449	TERM	血管瘤					CATEGORY	疾病分类节点
+MOD0450	MOD	大小修饰	约|长约|大小约|直径约|长径约|短径约|最大径约|约为				MEASURE	
+MOD0451	MOD	边缘清晰	边界清|边界清楚|边缘光整|界限清楚				EDGE	
+MOD0452	MOD	边缘不清	边界不清|边界欠清|边缘模糊|界限不清				EDGE	
+MOD0453	MOD	形态规则	类圆形|圆形|椭圆形|形态规则				SHAPE	
+MOD0454	MOD	形态不规则	不规则|形态不规整|分叶状				SHAPE	
+MOD0455	MOD	密度均匀	密度均匀|信号均匀				DENSITY	
+MOD0456	MOD	密度不均匀	密度不均|信号不均|混杂				DENSITY	
+MOD0457	MOD	明显强化	显著强化|明显不均匀强化				ENHANCE	
+MOD0458	MOD	轻度强化	轻度不均匀强化|弱强化				ENHANCE	
+MOD0459	MOD	无强化	未见强化				ENHANCE	
+MOD0460	MOD	单发	孤立|单枚				COUNT	
+MOD0461	MOD	多发	多个|散在|弥漫|簇状|弥漫分布				COUNT	
+MOD0462	MOD	周围型	胸膜下|近胸膜				DISTRIBUTION	
+MOD0463	MOD	中央型	肺门旁|沿支气管血管束				DISTRIBUTION	
+MOD0464	MOD	轻度	少许|少量|轻度异常				GRADE	
+MOD0465	MOD	大量	显著|明显增多|重度				GRADE	
+MOD0466	MOD	较前相仿	较前无明显变化|变化不大|稳定				COMPARE	
+MOD0467	MOD	较前增大	增大|进展|病灶增大				COMPARE	
+MOD0468	MOD	较前缩小	缩小|好转|部分吸收				COMPARE	
+MOD0469	MOD	新发	新增|新出现				COMPARE	
+MOD0470	MOD	消失	未见显示|已吸收|已排出				COMPARE	
+POL0471	POLARITY	未见	未显示|未发现|未检出|未见明确|未见明显|无|否认|未提示|未再见				NEG	否定
+POL0472	POLARITY	排除	已排除|可排除				NEG	否定
+POL0473	POLARITY	余	其余|余肺|余肝|余双|余未见				CONT	作用域延续：沿用前一个否定域，不另起新否定
+POL0474	POLARITY	除…外	除外|以外|之外|除上述				EXC	例外
+POL0475	POLARITY	不除外	不能除外|不能排除|不排除|未能排除|尚难排除				UNC	不确定
+POL0476	POLARITY	可能	可能性大|疑似|可疑|倾向于|考虑|待排|待除外|?				UNC	不确定
+POL0477	POLARITY	未见明确	未见明显|显示不清|显示欠佳				UNC	有限否定
+POL0478	POLARITY	既往	病史|前片|上次|原有|原见|原左|原右|曾有				HIST	既往
+POL0479	POLARITY	术后	切除后|根治术后|支架术后|治疗后|放疗后|化疗后				HIST	术后
+POL0480	POLARITY	陈旧	陈旧性|已钙化|稳定				HIST	陈旧
+POL0481	POLARITY	较前	较上次|较前片|较2020|较2021|较2022|较2023|较2024				CMP	对比
+POL0482	POLARITY	伴	伴有|合并|并|并发|继发				ASSOC	伴随
+POL0483	POLARITY	符合	支持|提示|考虑为|符合…表现				ASSOC	结论连接
+POL0484	POLARITY	建议	建议复查|建议随访|建议进一步检查|请结合临床				ADV	建议
+UNI0485	UNIT	mm	毫米					
+UNI0486	UNIT	cm	厘米					
+UNI0487	UNIT	ml	毫升					
+UNI0488	UNIT	HU	CT值					
+UNI0489	UNIT	mm/s	流速					
+UNI0490	UNIT	mm²	面积					
+UNI0491	UNIT	mm³	体积					
+TYP0492	TYPO	椎间盘突出	椎间盘突岀|椎间盘突处|椎间盘突出出					错字归正
+TYP0493	TYPO	椎间盘膨出	椎间盘膨岀|椎间盘膨处					错字归正
+TYP0494	TYPO	骨折征象	骨折征像|骨折征相					错字归正
+TYP0495	TYPO	心影增大	心影增打|心影曾大					错字归正
+TYP0496	TYPO	肺纹理增多	肺纹理曾多|肺文里增多					错字归正
+TYP0497	TYPO	关节间隙	关节间细|关节间隙变窄窄					错字归正
+TYP0498	TYPO	黏膜增厚	黏膜曾厚|粘膜增厚					错字归正
+TYP0499	TYPO	肋膈角	肋隔角|肋膈脚					错字归正
+TYP0500	TYPO	低密度影	低密渡影|低密度影影					错字归正
+TYP0501	TYPO	密度	密渡|秘度					错字归正
+TYP0502	TYPO	边界	边介|边届					错字归正
+TYP0503	TYPO	强化	强花|强华					错字归正
+TYP0504	TYPO	信号	信好|讯号					错字归正
+TYP0505	TYPO	病灶	病造|病兆					错字归正
+TYP0506	TYPO	随访	隨访|随防					错字归正
+TYP0507	TYPO	复查	复査|复检					错字归正
+TYP0508	TYPO	纵隔	纵膈					错字归正
+TYP0509	TYPO	横膈	横隔					错字归正
+TYP0510	TYPO	胆囊	胆襄|胆囊囊					错字归正
+TYP0511	TYPO	结石	结市|结实					错字归正
+TYP0512	TYPO	囊肿	襄肿|囊中					错字归正
+TYP0513	TYPO	未见	末见|末见明显					错字归正
+TYP0514	TYPO	可见	可以见|可见见					错字归正
+TYP0515	TYPO	异常	异尝|异长					错字归正
+TYP0516	TYPO	占位	占为|占位性					错字归正
+TYP0517	TYPO	增大	曾大|增打					错字归正
+TYP0518	TYPO	缩小	缩小小|缩少					错字归正
+TYP0519	TYPO	模糊	模湖|模糊糊					错字归正
+TYP0520	TYPO	清晰	清析|清晰晰					错字归正
+TYP0521	TYPO	增强扫描	曾强扫描|增强打描					错字归正
+TYP0522	TYPO	平扫	平扫查|平扫扫					错字归正
+TYP0523	TYPO	造影剂	照影剂|造形剂					错字归正
+TYP0524	TYPO	肺大疱	肺大泡					错字归正
+TYP0525	TYPO	胸腔积液	胸腔积夜					错字归正
+TYP0526	TYPO	肺不张	肺不涨					错字归正
+TYP0527	TYPO	肾结石	肾结市|肾结实					错字归正
+TYP0528	TYPO	胆囊结石	胆囊结市					错字归正
+TYP0529	TYPO	脊柱侧弯	脊柱侧湾					错字归正
+TYP0530	TYPO	形态规则	形态规责					错字归正
+TYP0531	TYPO	密度增高	密度曾高					错字归正
+TYP0532	TYPO	密度减低	密度减底					错字归正
+TYP0533	TYPO	透亮度	透亮渡					错字归正
+TYP0534	TYPO	轮廓光整	轮阔光整					错字归正
+TYP0535	TYPO	输尿管结石	输尿道结石					错字归正
+TYP0536	TYPO	前列腺增生	前列腺曾生					错字归正
+SEC0537	SECTION	检查所见						
+SEC0538	SECTION	影像所见						
+SEC0539	SECTION	检查结论						
+SEC0540	SECTION	影像诊断						
+SEC0541	SECTION	诊断意见						
+SEC0542	SECTION	印象						
+SEC0543	SECTION	检查部位						
+SEC0544	SECTION	检查方法						
+SEC0545	SECTION	临床诊断						
+SEC0546	SECTION	申请科室						
+SEC0547	SECTION	检查日期						
+SEC0548	SECTION	报告日期						
+SEC0549	SECTION	患者姓名						
+SEC0550	SECTION	性别						
+SEC0551	SECTION	年龄						
+SEC0552	SECTION	检查号						
+SEC0553	SECTION	住院号						
+SEC0554	SECTION	门诊号						
+SEC0555	SECTION	申请单号						
+SEC0556	SECTION	影像号						
+BRI0557	BRIDGE	实变				肺炎	strong	实变是肺炎的直接影像表现
+BRI0558	BRIDGE	斑片影				肺炎	strong	
+BRI0559	BRIDGE	磨玻璃影				肺炎	weak	亦可见于出血、水肿、肿瘤
+BRI0560	BRIDGE	支气管充气征				肺炎	strong	
+BRI0561	BRIDGE	树芽征				肺结核	strong	支气管播散
+BRI0562	BRIDGE	空洞				肺结核	weak	亦见于肺脓肿、肺癌
+BRI0563	BRIDGE	厚壁空洞				肺脓肿	weak	
+BRI0564	BRIDGE	晕征				肺真菌病	weak	
+BRI0565	BRIDGE	分叶				肺癌	weak	需结合毛刺、胸膜凹陷
+BRI0566	BRIDGE	毛刺				肺癌	weak	
+BRI0567	BRIDGE	胸膜凹陷				肺癌	weak	
+BRI0568	BRIDGE	磨玻璃结节				肺腺癌	weak	持续存在的纯磨玻璃结节需警惕
+BRI0569	BRIDGE	条索影				肺纤维灶	strong	陈旧性改变常用描述
+BRI0570	BRIDGE	网状影				间质性肺病	strong	
+BRI0571	BRIDGE	蜂窝影				间质性肺病	strong	
+BRI0572	BRIDGE	肺气肿				慢性阻塞性肺疾病	strong	
+BRI0573	BRIDGE	胸腔积液				胸膜炎	weak	亦为心衰、肿瘤表现
+BRI0574	BRIDGE	心包积液				心包积液	strong	
+BRI0575	BRIDGE	冠脉钙化				冠状动脉粥样硬化	strong	
+BRI0576	BRIDGE	内膜片				主动脉夹层	strong	
+BRI0577	BRIDGE	瘤样扩张				主动脉瘤	strong	
+BRI0578	BRIDGE	低密度灶				肝囊肿	weak	亦见于转移瘤、脓肿
+BRI0579	BRIDGE	环形强化				肝转移瘤	weak	亦见于脓肿、胶质瘤
+BRI0580	BRIDGE	渐进性强化				肝血管瘤	strong	
+BRI0581	BRIDGE	快进快出				肝癌	strong	动脉期强化+静脉期廓清
+BRI0582	BRIDGE	胆管扩张				胆道梗阻	strong	
+BRI0583	BRIDGE	胆囊壁增厚				胆囊炎	strong	
+BRI0584	BRIDGE	强回声伴声影				胆囊结石	strong	
+BRI0585	BRIDGE	强回声伴声影				肾结石	strong	
+BRI0586	BRIDGE	无回声				肾囊肿	strong	
+BRI0587	BRIDGE	肾盂扩张				肾积水	strong	
+BRI0588	BRIDGE	输尿管扩张				输尿管结石	weak	需结合结石直接征象
+BRI0589	BRIDGE	前列腺增大				前列腺增生	strong	
+BRI0590	BRIDGE	膀胱壁增厚				膀胱炎	weak	
+BRI0591	BRIDGE	肌层回声不均				子宫腺肌病	weak	
+BRI0592	BRIDGE	肌层低回声团				子宫肌瘤	strong	
+BRI0593	BRIDGE	内膜增厚				子宫内膜癌	weak	需结合临床与病理
+BRI0594	BRIDGE	附件区囊实性包块				卵巢肿瘤	weak	
+BRI0595	BRIDGE	盆腔积液				盆腔炎	weak	亦可为生理性
+BRI0596	BRIDGE	骨质破坏				骨转移瘤	weak	需结合原发灶
+BRI0597	BRIDGE	骨膜反应				骨肿瘤	weak	
+BRI0598	BRIDGE	骨折线				骨折	strong	
+BRI0599	BRIDGE	压缩性骨折				骨质疏松	weak	
+BRI0600	BRIDGE	椎间盘突出				腰椎间盘突出症	strong	需结合神经根受压
+BRI0601	BRIDGE	椎管狭窄				腰椎管狭窄症	strong	
+BRI0602	BRIDGE	关节间隙狭窄				骨关节炎	strong	
+BRI0603	BRIDGE	滑膜增厚				类风湿关节炎	weak	
+BRI0604	BRIDGE	半月板信号增高				半月板损伤	strong	
+BRI0605	BRIDGE	股骨头塌陷				股骨头坏死	strong	
+BRI0606	BRIDGE	骶髂关节面侵蚀				骶髂关节炎	strong	
+BRI0607	BRIDGE	淋巴结增大				淋巴结转移	weak	亦见于反应性增生、淋巴瘤
+BRI0608	BRIDGE	中线移位				颅内占位	weak	占位效应
+BRI0609	BRIDGE	弥散受限				脑梗死	weak	急性期
+BRI0610	BRIDGE	脑沟增宽				脑萎缩	strong	
+BRI0611	BRIDGE	软化灶				脑梗死	strong	陈旧期
+REL0612	RELATION	肺结节				肺癌	subtype_risk	结节为形态学描述，癌为病理诊断
+REL0613	RELATION	肿块				肺癌	same_referent	同一病灶不同大小描述
+REL0614	RELATION	团块				肿块	synonym	团块=肿块，仅措辞差异
+REL0615	RELATION	结节				占位	hierarchy	结节属占位性病变
+REL0616	RELATION	囊肿				占位	hierarchy	
+REL0617	RELATION	结石				钙化灶	related	结石含钙化，但部位语境不同
+REL0618	RELATION	积液				水肿	related	
+REL0619	RELATION	炎性病变				肺炎	synonym	影像报告常用同义表达
+REL0620	RELATION	增生				结节	related	
+REL0621	RELATION	腺瘤				结节	hierarchy	腺瘤为结节的病理性质
+REL0622	RELATION	息肉				结节	hierarchy	
+REL0623	RELATION	纤维灶				条索影	synonym	
+REL0624	RELATION	纤维化				网格影	related	
+REL0625	RELATION	缺血灶				梗死灶	hierarchy	缺血灶常为小梗死
+REL0626	RELATION	出血				血肿	same_referent	
+REL0627	RELATION	狭窄				闭塞	hierarchy	闭塞为狭窄极端
+REL0628	RELATION	扩张				积水	related	梗阻性扩张=积水
+REL0629	RELATION	转移瘤				淋巴结转移	related	
+REL0630	RELATION	骨转移				骨质破坏	related	
+REL0631	RELATION	退行性变				骨质增生	related	
+REL0632	RELATION	突出				膨出	hierarchy_disc	膨出轻于突出
+REL0633	RELATION	脱出				突出	hierarchy_disc	脱出重于突出
+REL0634	RELATION	不张				实变	related	不张可伴实变
+TER0635	TERM	肺癌	肺恶性肿瘤|支气管肺癌				DISEASE	关系图节点
+TER0636	TERM	纤维化	纤维化改变				FINDING	关系图节点
+TER0637	TERM	增生	增生性改变				FINDING	关系图节点
+TER0638	TERM	腺瘤	腺瘤样结节				DISEASE	关系图节点
+TER0639	TERM	转移瘤	转移性病变|转移灶				DISEASE	关系图节点
+TER0640	TERM	扩张	扩张性改变				SIGN	关系图节点
+TER0641	TERM	狭窄	狭窄性改变				SIGN	关系图节点
+TER0642	TERM	闭塞	完全闭塞				SIGN	关系图节点
+TER0643	TERM	积水	梗阻性积水				SIGN	关系图节点
+TER0644	TERM	膨出	椎间盘膨出				SIGN	关系图节点
+TER0645	TERM	突出	椎间盘突出				SIGN	关系图节点
+TER0646	TERM	脱出	椎间盘脱出				SIGN	关系图节点
+TER0647	TERM	不张	肺不张				SIGN	关系图节点
+TER0648	TERM	退行性变	退行改变				FINDING	关系图节点
+TER0649	TERM	骨转移	骨转移瘤				DISEASE	关系图节点
+TER0650	TERM	冠脉钙化	冠状动脉钙化				SIGN	关系图节点
+TER0651	TERM	内膜片	内膜撕裂片				SIGN	关系图节点
+TER0652	TERM	瘤样扩张	动脉瘤样扩张				SIGN	关系图节点
+TER0653	TERM	快进快出	速升速降|动脉期强化伴静脉期廓清				SIGN	关系图节点
+TER0654	TERM	胆囊壁增厚	胆囊壁水肿增厚				SIGN	关系图节点
+TER0655	TERM	强回声伴声影	强回声后方伴声影|强回声光团伴声影				SIGN	关系图节点
+TER0656	TERM	膀胱壁增厚	膀胱壁增厚毛糙				SIGN	关系图节点
+TER0657	TERM	肌层回声不均	子宫肌层回声不均匀				SIGN	关系图节点
+TER0658	TERM	肌层低回声团	子宫肌层低回声结节				SIGN	关系图节点
+TER0659	TERM	附件区囊实性包块	附件区囊实性占位				SIGN	关系图节点
+TER0660	TERM	半月板信号增高	半月板内高信号				SIGN	关系图节点
+TER0661	TERM	股骨头塌陷	股骨头形态变扁塌陷				SIGN	关系图节点
+TER0662	TERM	骶髂关节面侵蚀	骶髂关节面毛糙侵蚀				SIGN	关系图节点
+TER0663	TERM	脑沟增宽	脑沟裂增宽				SIGN	关系图节点
+TER0664	TERM	厚壁空洞	厚壁空洞性病变				SIGN	关系图节点
+TER0665	TERM	肺纤维灶	纤维灶|纤维索条影				FINDING	关系图节点

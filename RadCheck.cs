@@ -58,7 +58,7 @@ class RadCheck:Form {
  void Arm(bool enable){
   if(armed&&!enable){UnregisterHotKey(Handle,18);armed=false;}
   if(enable&&!armed)armed=Bind(18,shortcuts[18]);
-  tray.Text=armed?"GCRIS 2.4 | "+KeyName(18)+" 同时检查两栏":registered[8]?"GCRIS 2.4 | "+KeyName(8)+" 检查":"GCRIS 2.4 | 等待 GCRIS 报告窗口";
+  tray.Text=armed?"GCRIS 2.4 + 规则 3.3 | "+KeyName(18)+" 同时检查两栏":registered[8]?"GCRIS 2.4 + 规则 3.3 | "+KeyName(8)+" 检查":"GCRIS 2.4 + 规则 3.3 | 等待 GCRIS 报告窗口";
  }
 
  readonly ToolStripMenuItem state=new ToolStripMenuItem("自动质控 · 等待编辑报告"){Enabled=false};
@@ -84,12 +84,12 @@ class RadCheck:Form {
   if(clock.ElapsedMilliseconds<nextRead)return;
   nextRead=clock.ElapsedMilliseconds+800;
   int stamp=epoch;
-  string[] previousPair=gate.LastHandled();
+  string[] ready=gate.Ready(clock.ElapsedMilliseconds);
   int key=bound==w&&first!=null&&second!=null?8:18;
   checking=true;
   ThreadPool.QueueUserWorkItem(delegate{
    string result;bool warn=true;string[] data=null;
-   try{result=Check(w,key,pid,out warn,out data,previousPair);}
+   try{result=Check(w,key,pid,out warn,out data,ready,true);}
    catch(FormatException){result="个人词库格式异常";}
    catch(NotSupportedException){result="输入框不支持文本读取";}
    catch{result="读取不稳定或无权限，正在重试";}
@@ -110,12 +110,12 @@ class RadCheck:Form {
      if(autoNotice||snapshot!=null)Clear();
      state.Text="自动质控 · 已读两栏，等待文字稳定";
     }
+    if(result==""&&gate.Same(data))return;
     if(!gate.Accept(data,clock.ElapsedMilliseconds))return;
     bool conflict=warn&&result.StartsWith("请核对 ",StringComparison.Ordinal);
     string count="所见 "+data[0].Length+" 字 · 诊断 "+data[1].Length+" 字";
-    string detail=conflict?result:warn?"未找到可比较的个人词对":"已比较，未见词对冲突";
-    state.Text="自动质控 · "+count+" · "+(conflict?"请核对词对":detail);
-    snapshot=data;autoNotice=true;Notice(w,count+"\n"+detail,conflict);
+    state.Text="自动质控 · "+count+" · "+(conflict?"请核对提示":result);
+    snapshot=data;autoNotice=true;Notice(w,count+"\n"+result,conflict);
    }));}catch(InvalidOperationException){}
   });
  }
@@ -184,7 +184,7 @@ class RadCheck:Form {
   Controls.Add(label);Font=new Font("Microsoft YaHei UI",11);ForeColor=Color.White;
   label.Click+=delegate{if(snapshot!=null)OpenDesk(snapshot);else Clear();};
   timer.Tick+=delegate{if(owner!=GetForegroundWindow()||DateTime.UtcNow>=until)Clear();};
-  tray.Icon=SystemIcons.Information;tray.Text="GCRIS 2.4 | "+KeyName(8)+" 检查当前报告";
+  tray.Icon=SystemIcons.Information;tray.Text="GCRIS 2.4 + 规则 3.3 | "+KeyName(8)+" 检查当前报告";
   tray.ContextMenuStrip=new ContextMenuStrip();
   automatic.Checked=!File.Exists(offFile);automatic.Click+=delegate{EnableScan();};
   ResetScan();tray.ContextMenuStrip.Items.Add(automatic);tray.ContextMenuStrip.Items.Add(state);
@@ -194,7 +194,7 @@ class RadCheck:Form {
   tray.DoubleClick+=delegate{Configure();};
   tray.ContextMenuStrip.Items.Add("编辑个人词库",null,delegate{Clear();try{rules.Edit(null);}catch{MessageBox.Show("无法读取个人词库。");}});
   tray.ContextMenuStrip.Items.Add("清除本次字段绑定",null,delegate{epoch++;Forget();Clear();previous=new IntPtr(-1);});
-  tray.ContextMenuStrip.Items.Add("使用说明",null,delegate{MessageBox.Show("两栏文字稳定约 2 秒后显示字数和个人词对检查结果。不会阻止审核。\n在所见或诊断框按 "+KeyName(18)+" 同时检查两栏。若无反应，按 "+KeyName(8)+"。\n若识别失败，依次在所见框按 "+KeyName(6)+"、诊断框按 "+KeyName(7)+"，再按 "+KeyName(8)+"。\n只比较个人词库中的成对短语，不代表完整质控。");});
+  tray.ContextMenuStrip.Items.Add("使用说明",null,delegate{MessageBox.Show("两栏文字稳定约 2 秒后显示字数和文字核对结果。不会阻止审核。\n在所见或诊断框按 "+KeyName(18)+" 同时检查两栏。若无反应，按 "+KeyName(8)+"。\n若识别失败，依次在所见框按 "+KeyName(6)+"、诊断框按 "+KeyName(7)+"，再按 "+KeyName(8)+"。\n同时核对共用规则和个人词对，仍需人工复核。");});
   tray.ContextMenuStrip.Items.Add("退出",null,delegate{Application.ExitThread();});
  }
  static bool Editable(AutomationElement e,uint pid){
@@ -207,7 +207,7 @@ class RadCheck:Form {
    if(found!=null)return null;found=e;
   }return found;
  }
- string Check(IntPtr w,int key,uint pid,out bool warn,out string[] captured,string[] previousPair=null){
+ string Check(IntPtr w,int key,uint pid,out bool warn,out string[] captured,string[] ready=null,bool probe=false){
   captured=null;
   warn=true;
   var f=ReportField(AutomationElement.FocusedElement,pid);
@@ -236,18 +236,18 @@ class RadCheck:Form {
   if(w!=GetForegroundWindow())return "窗口已切换，未检查。";
   var reader=new Reader(x,y,(int)pid);var pair=reader.Snapshot();
   if(String.IsNullOrWhiteSpace(pair[0])||String.IsNullOrWhiteSpace(pair[1]))return "所见 "+pair[0].Length+" 字 · 诊断 "+pair[1].Length+" 字，等待两栏填写";
-  if(previousPair!=null&&pair[0]==previousPair[0]&&pair[1]==previousPair[1]){
+  if(probe&&(ready==null||pair[0]!=ready[0]||pair[1]!=ready[1])){
    captured=pair;warn=false;return "";
   }
-  int compared;var issues=rules.Check(pair[0],pair[1],out compared);
+  string status;var issues=ReviewCore.Check(rules,pair[0],pair[1],out status);
   var again=reader.Snapshot();
   if(again[0]!=pair[0]||again[1]!=pair[1]||!Automation.Compare(f,ReportField(AutomationElement.FocusedElement,pid)))return "内容或焦点已改变，请重新检查。";
   captured=pair;
-  if(compared==0)return "未比较。两栏没有可唯一匹配的个人词对。";
-  if(issues.Count==0){warn=false;return "仅比较了 "+compared+" 组词，未见字面冲突。";}
-  string msg="请核对 "+issues.Count+" 组词对   ·   所见 → 诊断";
+
+  if(issues.Count==0){warn=false;return status+"，未触发提示，仍需人工复核。";}
+  string msg="请核对 "+issues.Count+" 项";
   for(int i=0;i<Math.Min(issues.Count,5);i++){
-   dynamic hit=issues[i];msg+="\n"+hit.reportFindings+" → "+hit.reportConclusions;
+   msg+="\n"+issues[i];
   }
   return msg;
  }
@@ -280,7 +280,7 @@ class RadCheck:Form {
    if(!unique){MessageBox.Show("RadCheck 已在系统托盘运行。");return 0;}
    using(var app=new RadCheck()){
     try{
-     app.tray.Visible=true;app.tray.ShowBalloonTip(3000,"RadCheck GCRIS 2.4 已启动",(app.automatic.Checked?"文字稳定后显示两栏字数。":"自动质控已暂停。")+"手动检查按 "+app.KeyName(18)+"，双击托盘图标可修改。",ToolTipIcon.Info);
+     app.tray.Visible=true;app.tray.ShowBalloonTip(3000,"RadCheck GCRIS 2.4 + 规则 3.3 已启动",(app.automatic.Checked?"文字稳定后显示两栏字数。":"自动质控已暂停。")+"手动检查按 "+app.KeyName(18)+"，双击托盘图标可修改。",ToolTipIcon.Info);
      app.Watch();app.watch.Start();Application.Run();
     }finally{
      app.watch.Stop();app.Arm(false);

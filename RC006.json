@@ -1,0 +1,146 @@
+[
+  {
+    "id": 1,
+    "findings": "L2/3椎间盘未见向后突出。",
+    "impression": "L2/3椎间盘突出。",
+    "target": "NEG"
+  },
+  {
+    "id": 2,
+    "findings": "L2/3椎间盘向后方局限性突出。",
+    "impression": "腰2-3椎间盘突出。",
+    "target": "OK"
+  },
+  {
+    "id": 3,
+    "findings": "L2/3椎间盘向后突出。",
+    "impression": "L3/4椎间盘突出。",
+    "target": "LEVEL"
+  },
+  {
+    "id": 4,
+    "findings": "L2/3椎间盘膨出，未见突出。",
+    "impression": "L2/3椎间盘突出。",
+    "target": "NEG"
+  },
+  {
+    "id": 5,
+    "findings": "L2/3椎间盘未见膨出或突出。",
+    "impression": "L2/3椎间盘突出。",
+    "target": "NEG"
+  },
+  {
+    "id": 6,
+    "findings": "L2/3椎间盘未见膨出，但向后突出。",
+    "impression": "L2/3椎间盘突出。",
+    "target": "OK"
+  },
+  {
+    "id": 7,
+    "findings": "L2/3椎间盘未见膨出但向后突出。",
+    "impression": "L2/3椎间盘突出。",
+    "target": "OK"
+  },
+  {
+    "id": 8,
+    "findings": "L2/3椎间盘无突出。L4/5椎间盘向后突出。",
+    "impression": "L4/5、L2/3椎间盘突出。",
+    "target": "NEG"
+  },
+  {
+    "id": 9,
+    "findings": "L2/3椎间盘未见明显突出。",
+    "impression": "L2/3椎间盘未见明显突出。",
+    "target": "OK"
+  },
+  {
+    "id": 10,
+    "findings": "L2/3椎间盘不排除轻度突出。",
+    "impression": "L2/3椎间盘突出。",
+    "target": "SKIP"
+  },
+  {
+    "id": 11,
+    "findings": "L2/3椎间盘可能向后突出。",
+    "impression": "L2/3椎间盘突出。",
+    "target": "SKIP"
+  },
+  {
+    "id": 12,
+    "findings": "L2/3椎间盘突出可能。",
+    "impression": "L2/3椎间盘突出。",
+    "target": "SKIP"
+  },
+  {
+    "id": 13,
+    "findings": "L2/3椎间盘稍向后突出，硬膜囊受压。",
+    "impression": "L2/3椎间盘突出。",
+    "target": "OK"
+  },
+  {
+    "id": 14,
+    "findings": "L2/3椎间盘膨出。",
+    "impression": "L2/3椎间盘突出。",
+    "target": "LEVEL"
+  },
+  {
+    "id": 15,
+    "findings": "左肾未见结石。",
+    "impression": "左肾结石。",
+    "target": "NEG"
+  },
+  {
+    "id": 16,
+    "findings": "右肾未见结石。左肾结石。",
+    "impression": "左肾结石。",
+    "target": "OK"
+  },
+  {
+    "id": 17,
+    "findings": "左侧胸腔未见积液。",
+    "impression": "左侧胸腔积液。",
+    "target": "NEG"
+  },
+  {
+    "id": 18,
+    "findings": "左肺上叶未见结节。",
+    "impression": "左肺上叶未见结节。",
+    "target": "OK"
+  },
+  {
+    "id": 19,
+    "findings": "L2/3椎间盘向后突出。",
+    "impression": "L2/3、L4/5椎间盘突出。",
+    "target": "LEVEL"
+  },
+  {
+    "id": 20,
+    "findings": "L2/3椎间盘膨出伴突出。",
+    "impression": "L2/3椎间盘膨出伴突出。",
+    "target": "OK"
+  },
+  {
+    "id": 21,
+    "findings": "不除外L2/3椎间盘突出。",
+    "impression": "L2/3椎间盘突出。",
+    "target": "SKIP"
+  },
+  {
+    "id": 22,
+    "findings": "疑似L2/3椎间盘突出。",
+    "impression": "L2/3椎间盘突出。",
+    "target": "SKIP"
+  },
+  {
+    "id": 23,
+    "findings": "未见L2/3椎间盘突出。",
+    "impression": "L2/3椎间盘突出。",
+    "target": "NEG"
+  },
+  {
+    "id": 24,
+    "findings": "L2/3椎间盘未见突出。L2/3椎间盘突出可能。",
+    "impression": "L2/3椎间盘突出。",
+    "target": "NEG"
+  }
+]

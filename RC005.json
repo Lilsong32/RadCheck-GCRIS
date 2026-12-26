@@ -1,0 +1,170 @@
+[
+  {
+    "id": 1,
+    "findings": "左肾囊肿12mm。",
+    "impression": "左肾囊肿1.2cm。",
+    "target": "OK"
+  },
+  {
+    "id": 2,
+    "findings": "左肾囊肿1.2cm。",
+    "impression": "左肾囊肿1.2mm。",
+    "target": "SIZE1"
+  },
+  {
+    "id": 3,
+    "findings": "右肺结节10mm×8mm。",
+    "impression": "右肺结节10mm×9mm。",
+    "target": "SIZE1"
+  },
+  {
+    "id": 4,
+    "findings": "右肺结节10mm×8mm。",
+    "impression": "右肺结节1.0×0.8cm。",
+    "target": "OK"
+  },
+  {
+    "id": 5,
+    "findings": "左肾囊肿1cm×8mm。",
+    "impression": "左肾囊肿10×9mm。",
+    "target": "SIZE1"
+  },
+  {
+    "id": 6,
+    "findings": "右肾囊肿１．２ｃｍ。",
+    "impression": "右肾囊肿１２ｍｍ。",
+    "target": "OK"
+  },
+  {
+    "id": 7,
+    "findings": "右肾囊肿１２㎜。",
+    "impression": "右肾囊肿９毫米。",
+    "target": "SIZE1"
+  },
+  {
+    "id": 8,
+    "findings": "左肺结节约12×8毫米。",
+    "impression": "左肺结节约1.2 x 0.8厘米。",
+    "target": "OK"
+  },
+  {
+    "id": 9,
+    "findings": "左肺结节约12×8毫米。",
+    "impression": "左肺结节约1.2 x 0.9厘米。",
+    "target": "SIZE1"
+  },
+  {
+    "id": 10,
+    "findings": "右肾囊肿1.2cm×1cm×8mm。",
+    "impression": "右肾囊肿12×10×7mm。",
+    "target": "SIZE1"
+  },
+  {
+    "id": 11,
+    "findings": "右肾囊肿约10mm×8mm。",
+    "impression": "右肾囊肿约8×10mm。",
+    "target": "OK"
+  },
+  {
+    "id": 12,
+    "findings": "左肺结节直径5mm。",
+    "impression": "左肺结节大小7×4mm。",
+    "target": "SKIP"
+  },
+  {
+    "id": 13,
+    "findings": "右肺结节直径约8。",
+    "impression": "右肺结节。",
+    "target": "FORMAT"
+  },
+  {
+    "id": 14,
+    "findings": "左肺结节约6..1mm。",
+    "impression": "左肺结节。",
+    "target": "FORMAT"
+  },
+  {
+    "id": 15,
+    "findings": "左肺结节约3米。",
+    "impression": "左肺结节。",
+    "target": "UNIT"
+  },
+  {
+    "id": 16,
+    "findings": "右肺结节约５．２ ㎜。",
+    "impression": "右肺结节约0.52cm。",
+    "target": "OK"
+  },
+  {
+    "id": 17,
+    "findings": "左肾囊肿大小约１５＊９毫米。",
+    "impression": "左肾囊肿15×8mm。",
+    "target": "SIZE1"
+  },
+  {
+    "id": 18,
+    "findings": "左肺结节约5～8mm。",
+    "impression": "左肺结节约7mm。",
+    "target": "SKIP"
+  },
+  {
+    "id": 19,
+    "findings": "右肾囊肿1.2厘米×9毫米。",
+    "impression": "右肾囊肿12mm×0.9cm。",
+    "target": "OK"
+  },
+  {
+    "id": 20,
+    "findings": "左肺结节约5×8mm。",
+    "impression": "左肺结节约5mm。",
+    "target": "SKIP"
+  },
+  {
+    "id": 21,
+    "findings": "右肺结节约6mm，较前缩小。",
+    "impression": "右肺结节约6mm。",
+    "target": "OK"
+  },
+  {
+    "id": 22,
+    "findings": "左肺结节面积12mm²。",
+    "impression": "左肺结节。",
+    "target": "OK"
+  },
+  {
+    "id": 23,
+    "findings": "左上肺叶结节约6mm。",
+    "impression": "左肺上叶结节约0.8cm。",
+    "target": "SIZE1"
+  },
+  {
+    "id": 24,
+    "findings": "左肾囊肿约8×12mm。",
+    "impression": "左肾囊肿约12×8mm。",
+    "target": "OK"
+  },
+  {
+    "id": 25,
+    "findings": "左肾囊肿12mm×8mm×5mm×3mm。",
+    "impression": "左肾囊肿12×8×6mm。",
+    "target": "SKIP"
+  },
+  {
+    "id": 26,
+    "findings": "右肺结节10mm×8。",
+    "impression": "右肺结节9mm。",
+    "target": "SKIP"
+  },
+  {
+    "id": 27,
+    "findings": "右肺结节8mm至10mm。",
+    "impression": "右肺结节7mm。",
+    "target": "SKIP"
+  },
+  {
+    "id": 28,
+    "findings": "左肾囊肿10mm×9mm。",
+    "impression": "左肾囊肿9mm×1cm。",
+    "target": "OK"
+  }
+]
