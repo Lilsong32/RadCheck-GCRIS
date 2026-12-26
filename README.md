@@ -9,6 +9,18 @@
 | GCRIS 桌面端 | [编译步骤](#编译与验证) | 在“本地报告库”取消勾选“停笔或快捷键检查后保存两栏文本” |
 | 影联网公网网页端 | [查看脚本](RadCheck-Viewer.user.js) · [安装脚本](https://raw.githubusercontent.com/Lilsong32/RadCheck-GCRIS/main/RadCheck-Viewer.user.js) | 打开“本地报告库”，点击“暂停自动记录” |
 
+## GCRIS 离线用语统计
+
+[下载 Windows x64 完整包](https://github.com/Lilsong32/RadCheck-GCRIS/releases/download/stats-v3.3.0/RadCheck-Stats-3.3.zip) · [使用说明](offline-stats/usage.txt) · [源码](offline-stats/)
+
+1. 在获准使用的工作电脑上完整解压，保留同目录的 `node.exe`。工具未签名，无需启动 GCRIS。
+2. 使用保存留稿时的 Windows 账号，双击 `RadCheck-Stats.exe` 并确认统计。工具只读取本机 GCRIS 留稿，含草稿。
+3. 结果保存在 `%LOCALAPPDATA%\RadCheck\Language` 下。每份 JSON 是累计快照，请勿把不同周的数量相加。导出前请检查内容并遵循单位规定。
+
+汇总仅含数量、平均字数与至少在三种不同文本组合中出现过的词典词及其组合。工具不会自动上传统计结果。请勿在 GitHub 上传本地报告或统计快照。
+
+**从源码构建**需要下文所列的 Windows 编译环境。在仓库根目录运行 `.\offline-stats\build-stats.ps1 -Package`，可编译、运行合成样例自测并生成独立压缩包。GitHub 自动生成的源码压缩包不含运行程序。
+
 ## 网页端
 
 在支持用户脚本的浏览器中安装，已有版本请避免重复启用。公开脚本只匹配影联网公网 HTTPS 站点，不包含医院内网配置。脚本管理器中的留稿未另行加密。暂停自动记录会保留已有记录。

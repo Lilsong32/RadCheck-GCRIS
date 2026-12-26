@@ -42,3 +42,9 @@
 !assemble-web.py
 !web.test.js
 !CHANGELOG.md
+!/offline-stats/
+/offline-stats/*
+!/offline-stats/Stats.cs
+!/offline-stats/stats.js
+!/offline-stats/usage.txt
+!/offline-stats/build-stats.ps1

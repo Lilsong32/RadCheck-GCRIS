@@ -2,6 +2,7 @@
 Push-Location $PSScriptRoot
 try {
     & .\build.ps1
+    & .\offline-stats\build-stats.ps1
     & .\node.exe --check RadCheck-Viewer.user.js
     if ($LASTEXITCODE) { throw "Invalid userscript" }
     foreach ($suite in 'Core.test.js','RC002.test.js','release.test.js','language.test.js','memory.test.js','web.test.js') {
