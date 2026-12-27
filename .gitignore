@@ -48,3 +48,6 @@
 !/offline-stats/stats.js
 !/offline-stats/usage.txt
 !/offline-stats/build-stats.ps1
+!/docs/
+/docs/*
+!/docs/batch-learning-500.md
