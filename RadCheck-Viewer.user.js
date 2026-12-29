@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         RadCheck 影联网 · 本地文字复核
-// @version      3.3.0
+// @version      4.8.2
 // @match        https://www.imagingunion.com/*
 // @exclude      https://www.imagingunion.com/iunet/login*
 // @grant        GM_getValue
@@ -206,7 +206,7 @@ const mistakes={
 const aliases={'梗塞':'梗死','粘膜':'黏膜'}
 const normalizeTerm=t=>t.replace(/梗塞|粘膜/g,k=>aliases[k])
 const terms=Object.keys(lex).sort((a,b)=>b.length-a.length).join('|')
-const pattern=new RegExp('([左右双两]侧?)?('+terms+')(上叶|中叶|下叶|上段|中段|下段|末端|上极|下极|左叶|右叶)?','g')
+const pattern=new RegExp('([左右双两]侧?|[左右]叶(?=甲状腺))?('+terms+')(上叶|中叶|下叶|上段|中段|下段|末端|上极|下极|左侧叶|右侧叶|左叶|右叶)?','g')
 const facts=[],blocked=new Set()
 function ref(r,word,index){return {...r,sideWord:word,sidePos:index}}
 function state(t){
@@ -256,6 +256,12 @@ function collect(r){
    let [,side='',organ,loc='']=m
    const after=normalizeTerm(text.slice(m.index+m[0].length,sites[i+1]?.index))
    const prefix=i===0?text.slice(0,m.index):''
+   if(organ==='甲状腺'){
+    if(/甲状旁腺|淋巴结|后方|旁见/.test(after.split('结节')[0])&&after.includes('结节'))continue
+    if(/^[左右]侧?叶$/.test(loc))side=loc[0]
+    if(/^[左右]叶$/.test(side))side=side[0]
+    loc=(/^[左右]侧?叶$/.test(loc)||!loc)?(after.match(/^(上极|中部|下极|峡部)/)||[''])[0]:loc
+   }
    if(/其余|除上述|余肺|余双|余[左右]|除.*外/.test(prefix)||/除上述.*外[，,]/.test(t.slice(0,p.index)))continue
    if(organ==='肾'&&/^(盂|盏|周|门|动脉|静脉)/.test(after)||organ==='肝'&&/^(内胆管|门|外)/.test(after))continue
    const type=lex[organ].find(w=>after.includes(w))
@@ -311,7 +317,17 @@ for(const key of new Set(facts.map(x=>x.key))){
  const may=all.filter(x=>x.status==='maybe')
  if(may.length)skip.add(key+'存在不确定表述')
  for(const n of neg){
-  const p=pos.find(x=>!conflict(n,x)&&!level(n,x))
+  if(key==='肺结节'&&/该|上述|此处|相应/.test(n.sideWord)){skip.add('肺结节否定句指代不清，请人工核对');continue}
+  const p=pos.find(x=>{
+   if(conflict(n,x)||level(n,x))return false
+   if(key!=='肺结节')return true
+   // A specific negative is narrower than the generic word "结节".
+   const subtype=z=>z.sideWord.match(/(?:混合(?:性)?磨玻璃|部分实性|亚实性|非实性|磨玻璃(?:样|密度|性)?|实性)(?=(?:微小|小)?结节)/)?.[0].replace(/^磨玻璃.*$/,'磨玻璃')
+   const limit=subtype(n)
+   if(!limit)return true
+   if(!subtype(x))skip.add('肺结节类型未能对应，请核对否定范围')
+   return limit===subtype(x)
+  })
   if(p)add(2,key+'有无表述冲突，请核对',p,n)
  }
  if(blocked.has(key))continue
@@ -353,11 +369,20 @@ for(const key of new Set(facts.map(x=>x.key))){
 function discEntries(el){
  const entries=[]
  const region=s=>({颈:'C',胸:'T',腰:'L',骶:'S'}[s]||s.toUpperCase())
- const level=/([CTLS颈胸腰骶])\s*(\d{1,2})\s*[-–—－/／⁄~～至]\s*([CTLS颈胸腰骶])?\s*(\d{1,2})(?!\d)/gi
+ const level=/([CTLS颈胸腰骶])\s*(\d{1,2})\s*[-–—－/／⁄~～至]\s*([CTLS颈胸腰骶])?\s*(\d{1,2})(?!\d)|腰\s*([一二三四五1-5])\s*(?:[-–—－/／⁄]\s*)?(腰|骶)?\s*([一二三四五1-5])(?![一二三四五六七八九十\d])/gi
  for(const r of rows){
   if(r.el!==el)continue
   const t=r.t.replace(/[０-９ＣＴＬＳｃｔｌｓ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248))
-  const levels=[...t.matchAll(level)]
+  // Normalize captured labels only. The references below must still address the source text.
+  const levels=[...t.matchAll(level)].filter(m=>{
+   if(!m[5])return true
+   if(!/[一二三四五骶]/.test(m[0]))return false
+   const digit=c=>Number(c)||'零一二三四五'.indexOf(c)
+   const a=digit(m[5]),b=digit(m[7])
+   if(m[6]==='骶' ? !(a===5&&b===1) : b!==a+1)return false
+   m[1]='腰';m[2]=a;m[3]=m[6];m[4]=b
+   return true
+  })
   if(levels.length>80){skip.add('单句节段过多，请人工核对');continue}
   let groupEnd=-1,groupStart=0
   for(let i=0;i<levels.length;i++){
@@ -413,6 +438,52 @@ if(sexLabels.length&&new Set(sexLabels.map(x=>x.label)).size===1){
  }
 }
 const diagnosed=discEntries(d),described=discEntries(f),reported=new Set()
+// Compare explicit assertions within findings, independently of omissions in the impression.
+// Do not let an affirmative diagnosis hide a contradictory template sentence.
+function checkTemplate(){
+ const pairs=new Map()
+ function remember(label,negative,link){
+  if(!pairs.has(label))pairs.set(label,{})
+  const pair=pairs.get(label),key=negative?'no':'yes'
+  if(!pair[key])pair[key]=link
+ }
+ const unsafe=/既往|病史|以往|原有|上次|前次|上回|前片|术前|术后|较前|对比|复查|曾见|消失|吸收|不再|其余|剩余|余下|除外|排除|疑似|可疑|考虑|可能|待定|待排|未见(?:明显|明确|显著)|[?？]/
+ // Keep uncertainty local only when a new, explicit structure starts its own clause.
+ function scoped(t){
+  return t.split(/[，,]\s*(?=(?:椎管|硬膜囊|脊髓|椎体|神经根|胆管|肝内胆管|胆囊|胰管|肾盂|输尿管)(?:内)?(?:未见|未发现|无))/)[0]
+ }
+ const phase='(动脉期|静脉期|门脉期|门静脉期|延迟期|皮质期|髓质期|实质期)'
+ const site='([左右]侧?肾(?:上腺|上极|中部|下极)|肝[左右]叶|胰[头体尾])'
+ const enhancement=new RegExp('^\\s*((?:本次(?:检查)?)?(?:增强(?:扫描)?)?(?:'+phase+'\\s*'+site+'|'+site+'\\s*'+phase+')\\s*(未见|未发现|未显示|无|可见|见)(?:一枚|一个|一)?(强化灶|强化结节))(?=\\s*(?:$|[，,]))')
+ for(const r of rows){
+  if(r.el!==f)continue
+  if(/(?:该|上述|此处|相应)[^，,]{0,22}(?:未见|未发现|无)(?:磨玻璃|实性)?(?:结节|强化灶|强化结节|突出|膨出|脱出)/.test(r.t)){
+   skip.add('所见有回指的否定句，程序未定位对象。请核对前后文，留意指代不清或同一处有无冲突')
+   continue
+  }
+  if(unsafe.test(scoped(r.t)))continue
+  // Require phase and anatomical location in the same clause. Do not infer either.
+  const m=enhancement.exec(r.t)
+  if(m)remember((m[2]||m[5])+(m[3]||m[4]).replace('侧','')+m[7],!['见','可见'].includes(m[6]),ref(r,m[1],m[0].length-m[1].length))
+ }
+ for(const item of described){
+  const r=item.ref
+  if(item.past||unsafe.test(scoped(r.t))||item.found.size!==1||!/^L[1-5]\/[2-5]$|^L5\/S1$/.test(item.label))continue
+  if(item.label!=='L5/S1'&&Number(item.label[3])!==Number(item.label[1])+1)continue
+  if(!/^\s*(?:本次)?\s*$/.test(r.t.slice(0,r.sidePos)))continue
+  const m=/椎间盘\s*(未见|未发现|未显示|无|可见|见)?(?:向后方?|向前方?|向左后方?|向右后方?)?(突出|膨出|脱出)$/.exec(r.sideWord)
+  if(!m||!item.found.has(m[2])||!/^(\s*$|\s*[，,])/.test(r.t.slice(r.sidePos+r.sideWord.length)))continue
+  const negative=item.found.get(m[2])==='negative'
+  if(item.found.get(m[2])==='uncertain'||negative!==/^(未见|未发现|未显示|无)$/.test(m[1]))continue
+  remember(item.label+'椎间盘'+m[2],negative,r)
+ }
+ for(const [label,{yes,no}] of pairs){
+  if(yes&&no)add(12,'所见内「'+label+'」有无表述冲突，请核对两处原文',yes,no)
+ }
+}
+checkTemplate()
+const broadDisc=!diagnosed.length&&/(?:下?腰椎?|多节段|多个)椎间盘[^。；\n]{0,10}(?:膨出|突出|脱出)/.test(d.value)
+if(broadDisc&&described.length)skip.add('诊断概述椎间盘病变，未指定节段，请人工核对')
 for(const item of diagnosed){
  if(item.past||/可能|待排|不排除|不能除外|疑似/.test(item.ref.t))continue
  for(const [kind,polarity] of item.found){
@@ -679,7 +750,7 @@ for(const x of facts){
 for(const x of described){
  if(x.past||!f.value.trim()||!d.value.trim()||/术后|既往|可能|考虑|疑似|未除外|不排除/.test(x.ref.t))continue
  if(![...x.found.values()].includes('positive')||diagnosed.some(y=>y.key===x.key)||hits.some(h=>h.i===9&&h.msg.includes('椎间盘')))continue
- if(/多节段|多发|多处|多个椎间盘/.test(d.value))continue
+ if(broadDisc||/多节段|多发|多处|多个椎间盘/.test(d.value))continue
  add(17,'所见有 '+x.label+' 椎间盘描述，诊断未匹配该节段，请核对是否需列出',x.ref)
 }
 lexicalReview(f,d,rows,hits,add,ref)
@@ -725,6 +796,212 @@ function rcFold(t){
   .replace(/([左右]侧?)([上中下])肺叶/g,'$1肺$2叶')
   .replace(/[０-９Ａ-Ｚａ-ｚ．＊]/g,x=>String.fromCharCode(x.charCodeAt(0)-65248))
 }
+// Pair a single explicit lesion. Generic side rules cannot distinguish adjacent
+// structures, phase or a second lobe introduced after a comma.
+function focus432(result,F,D,thyroid){
+ const site=thyroid?'甲状腺':'肾'
+ const feature=thyroid?/结节/:/强化(?:灶|结节)/
+ const title=thyroid?'甲状腺结节':'肾强化灶'
+ if(!D.value.includes(site)||!feature.test(D.value))return
+ function scan(el){
+  const out=[]
+  let prev=false
+  for(const m of el.value.matchAll(/[^。；;！\n，,]+/g)){
+   const t=m[0], inherited=thyroid&&prev&&/[，,]/.test(el.value[m.index-1])&&/^[左右]侧?叶/.test(t)
+   prev=thyroid&&t.includes(site)
+   if(!feature.test(t)||(!inherited&&!t.includes(site)))continue
+   const invalid=thyroid?/甲状旁腺|颈部淋巴结|淋巴结|叶后方|腺旁/:/肾(?:脏)?(?:上腺|周|门|盂|盏|动脉|静脉)|输尿管/
+   if(invalid.test(t))continue
+   const match=thyroid?t.match(/甲状腺([左右])侧?叶|([左右])(?:侧|叶)?甲状腺|^([左右])侧?叶/):t.match(/([左右])侧?肾(?:脏)?/)
+   const side=match&&match.slice(1).find(Boolean)
+   const loc=(t.match(/上极|中部|下极|峡部/)||[''])[0]
+   const prefix=el.value.slice(Math.max(0,m.index-40),m.index).split(/[。；;\n]/).pop()
+   const phaseLead=prefix.match(/(?:^|[，,])(?:增强)?(动脉期|静脉期|门脉期|延迟期|皮质期|实质期|髓质期|平扫)[，,]$/)
+   const phases=t.match(/动脉期|静脉期|门脉期|延迟期|皮质期|实质期|髓质期|平扫/g)||[]
+   if(!phases.length&&phaseLead)phases.push(phaseLead[1])
+   const phase=phases[0]||''
+   const sites=t.match(/上极|中部|下极/g)||[]
+   const separate=!thyroid&&sites.length===2&&/(?:上极|中部|下极)(?:及|和|、|与)(?:上极|中部|下极)各/.test(t)
+   const uncertain=/未见|未及|未发现|未显示|未示|未明确|未检出|无明显|无强化|无结节|否认|不除外|排除|可能|疑似|可疑|考虑|待定|待排|既往|上次|术后|切除|前次|双|两侧|多发|分别|[?？]/.test(t)||
+    (match&&match.index>t.search(feature))||(/左|右/.test(t)&&!side)||
+    (thyroid?/肺|乳腺|腮腺/.test(t):/肝|胰|脾|肺|胆囊/.test(t))||
+    (/既往|上次|前次|病史/.test(prefix)&&!/^本次/.test(t))||
+    (t.match(/[左右]/g)||[]).length>1||(sites.length>1&&!separate)||phases.length>1
+   for(const part of separate?sites:[loc])out.push({side,loc:part,phase,type:t.match(feature)[0],uncertain,ref:{el,t,pos:m.index,sideWord:match?match[0]:site,sidePos:match?match.index:t.indexOf(site)}})
+  }
+  return out
+ }
+ const a=scan(F),b=scan(D)
+ if(!b.length)return
+ const exact=(p,q)=>p.side&&p.side===q.side&&p.loc===q.loc&&p.phase===q.phase&&p.type===q.type&&!p.uncertain&&!q.uncertain
+ const both=a.length===1&&b.length===1, x=a[0],y=b[0]
+ const compatible=both&&x.side&&y.side&&!x.uncertain&&!y.uncertain&&x.loc===y.loc&&x.phase===y.phase&&x.type===y.type
+ const resolved=b.length===1&&a.filter(p=>exact(p,y)).length===1
+ const isthmus=both&&x.loc==='峡部'&&y.loc==='峡部'&&!x.side&&!y.side
+ const relevant=h=>{
+  if(thyroid)return /^甲状腺结节(?:侧别|部位)不同/.test(h.msg)
+  if(/^肾脏侧别不一致/.test(h.msg))return true
+  return /^肾结节(?:侧别|部位)不同/.test(h.msg)&&h.refs.some(r=>/强化结节/.test(r.sideWord||''))
+ }
+ // Preserve independent findings, including size, polarity and omissions.
+ result.hits=result.hits.filter(h=>!relevant(h))
+ if(compatible&&x.side!==y.side){
+  result.hits.push({i:0,msg:title+'侧别不同，请核对是否同一病灶',refs:[x.ref,y.ref]})
+ }else if(both&&x.side&&x.side===y.side&&x.loc&&y.loc&&x.loc!==y.loc&&x.phase===y.phase&&x.type===y.type&&!x.uncertain&&!y.uncertain){
+  result.hits.push({i:9,msg:title+'部位不同，请核对是否同一病灶',refs:[x.ref,y.ref]})
+ }else if(!resolved&&!isthmus&&!result.skip.some(m=>m.includes(title))){
+  result.skip.push(title+'未能按部位、侧别或期相唯一配对，请人工核对')
+ }
+}
+// Only compare uniquely paired, explicit statements. Neither field is authoritative.
+function focus461(result,F,D){
+ const ref=(el,word,p)=>({el,t:el.value,pos:0,sideWord:word,sidePos:p})
+ const warn=(msg,...refs)=>result.hits.push({i:46,msg:msg+'，请核对原图及两栏文字',refs})
+ const ambiguous=/未见|未发现|不除外|不能|无明显|未提示|否认|排除|疑似|可能|考虑|似有|可疑|待排|[?？]|既往|原有|前片|较前|对比|上次|陈旧|术后|双侧|否定|未发现|未示|不支持|不考虑|不能除外|除外|不伴|未及|可排除|无确切/
+ function single(el,pattern,anchor){
+  const all=[...el.value.matchAll(pattern)]
+  if(all.length!==1||[...el.value.matchAll(anchor)].length!==1)return
+  const m=all[0], clause=el.value.slice(0,m.index).split(/[，,。；;\n]/).pop()+el.value.slice(m.index).split(/[。；;\n]/)[0]
+  if(ambiguous.test(clause)||/(?:无|非|未|不|及|和|、|[左右]侧?|[左右]侧?及)$/.test(clause.split(m[0])[0].trim()))return
+  return {m,r:ref(el,m[0],m.index)}
+ }
+ function rib(el){
+  const x=single(el,/([左右])侧?\s*(?:第\s*)?([0-9一二三四五六七八九十][0-9一二三四五六七八九十、,，至~～—\-－\s]{0,65}?)\s*(?:前|后|腋)?肋(?:骨)?(?:前段|后段|腋段|前支|后支|前弓|后弓)?(?:骨皮质)?(?:连续性中断|中断|骨折|折)/g,/肋/g)
+  if(!x)return
+  const ids=new Set(),num=s=>/^\d+$/.test(s)?Number(s):'零 一 二 三 四 五 六 七 八 九 十 十一 十二'.split(' ').indexOf(s)
+  for(const group of x.m[2].trim().split(/[、,，]/)){
+   const pair=group.split(/[至~～—\-－]/).map(n=>num(n.trim()))
+   if(pair.length>2||pair.some(n=>n<1||n>12))return
+   const [a,b=a]=pair
+   if(a>b)return
+   for(let i=a;i<=b;i++)ids.add(i)
+  }
+  return {ids,side:x.m[1],r:x.r}
+ }
+ const a=rib(F),b=rib(D)
+ if(a&&b&&a.side===b.side&&[...b.ids].some(i=>!a.ids.has(i)))
+  warn(a.side+'侧肋骨编号不一致，所见为 '+[...a.ids].join('、')+'，诊断为 '+[...b.ids].join('、'),a.r,b.r)
+ const talus=el=>single(el,/([左右])侧?距骨(?:([内外])侧穹隆|穹隆([内外])侧)下?[^，,。；;\n内外无未不]{0,12}水肿/g,/距骨/g)
+ const l=talus(F),r=talus(D)
+ if(l&&r&&l.m[1]===r.m[1]&&(l.m[2]||l.m[3])!==(r.m[2]||r.m[3]))
+  warn(l.m[1]+'距骨穹隆水肿内外侧不一致',l.r,r.r)
+ function compareSide(pattern,anchor,label,old){
+  const x=single(F,pattern,anchor),y=single(D,pattern,anchor)
+  if(!x||!y||x.m[1]===y.m[1])return
+  const prev=result.hits.findIndex(h=>h.msg==='诊断有'+old+'，所见未匹配对应词，请核对原文'||h.msg===old+'侧别不同，请核对是否同一病灶')
+  if(prev>=0)result.hits.splice(prev,1)
+  warn(label+'侧别不一致，所见为'+x.m[1]+'侧，诊断为'+y.m[1]+'侧',x.r,y.r)
+ }
+ compareSide(/([左右])侧?上颌窦内?(?:可见|见|有|伴有|伴)?(?:少量|短|小)?(?:液平|积液)/g,/(?:液平|积液)/g,'上颌窦液平或积液','上颌窦积液')
+ compareSide(/([左右])侧?颈内动脉起始段(?:局部|局限性|轻度|明显)?(?:管腔)?(?:变细|狭窄)/g,/变细|狭窄/g,'颈内动脉起始段变细或狭窄','颈内动脉狭窄')
+ function nodules(el){
+  const out={}
+  if((el.value.match(/结节/g)||[]).length!==2)return
+  for(const s of el.value.matchAll(/[^。；;\n]+/g)){
+   const t=s[0]
+   if(!t.includes('结节'))continue
+   if(ambiguous.test(t)||/多发|多个|多枚|数枚|混合|部分实性|非实性|实性成分|双肺|两肺|[×*~～]|范围|最大|分别|增大|缩小|稳定/.test(t))return
+   const places=[...t.matchAll(/([左右])肺([上中下])叶/g)]
+   if(!places.length||new Set(places.map(x=>x[0])).size!==1||(t.match(/[左右]/g)||[]).length!==places.length||(t.match(/[上中下]叶/g)||[]).length!==places.length)return
+   const entries=[...t.matchAll(/(实性|磨玻璃(?:密度)?)结节(?:[（(]\s*IM\s*\d+\s*[）)])?\s*[，,]?\s*(?:直径|大小|径)?约?\s*(\d+(?:\.\d+)?)\s*(mm|cm|毫米|厘米)(?![a-zA-Z²³])/gi)]
+   if(entries.length!==(t.match(/结节/g)||[]).length||(t.match(/mm|cm|毫米|厘米/gi)||[]).length!==entries.length)return
+   for(const m of entries){
+    const key=m[1]==='实性'?'solid':'ground'
+    if(out[key]||!(Number(m[2])>0))return
+    out[key]={place:places[0][0],size:Number(m[2])*(/cm|厘米/i.test(m[3])?10:1),r:ref(el,m[0],m.index+s.index)}
+   }
+  }
+  if(out.solid&&out.ground&&out.solid.place===out.ground.place)return out
+ }
+ const f=nodules(F),d=nodules(D),eq=(u,v)=>Math.abs(u.size-v.size)<1e-6
+ if(f&&d&&f.solid.place===d.solid.place&&!eq(f.solid,f.ground)&&eq(f.solid,d.ground)&&eq(f.ground,d.solid))
+  warn(f.solid.place+'实性与磨玻璃结节尺寸疑似对调',f.solid.r,d.solid.r,f.ground.r,d.ground.r)
+}
+// Feedback categories contain no free text. They never suppress a warning.
+const topics47=['距骨方位','掌跖骨编号','肋骨编号','侧别','节段','尺寸单位','标点','重复强化','模板占位','两栏匹配']
+function category47(msg){
+ if(msg.includes('距骨穹隆'))return topics47[0]
+ if(/[掌跖]骨编号/.test(msg))return topics47[1]
+ if(msg.includes('肋骨编号'))return topics47[2]
+ if(/侧别|左右侧/.test(msg))return topics47[3]
+ if(/节段|椎间盘/.test(msg))return topics47[4]
+ if(/尺寸|单位|漏写 mm/.test(msg))return topics47[5]
+ if(/标点|句号/.test(msg))return topics47[6]
+ if(/未强化.*重复/.test(msg))return topics47[7]
+ if(/占位|待填/.test(msg))return topics47[8]
+ if(/未匹配|可能相关的措辞/.test(msg))return topics47[9]
+ return ''
+}
+function focus47(result,F,D){
+ const ref=(el,m)=>({el,t:el.value,pos:0,sideWord:m[0],sidePos:m.index})
+ const add=(msg,...refs)=>result.hits.push({i:47,msg,refs})
+ const clean=t=>!/(?:无|未|不|排除|除外|否认|疑|可能|待查|[?？]|既往|原有|前片|较前|对比|上次|陈旧|术后|双侧|两侧|多发)/.test(t)
+ function site(el,re,anchor){
+  const t=el.value
+  if([...t.matchAll(anchor)].length!==1)return
+  const m=re.exec(t)
+  if(!m)return
+  const before=t.slice(0,m.index).split(/[。；;\n]/).pop(),after=t.slice(m.index).split(/[。；;\n]|[，,]\s*(?:余踝周|踝周|周围软组织|跟腱|皮下软组织|(?:断端)?(?:未见|无)(?:明显)?移位)/)[0]
+  if(!clean(before+after)||/[左右]/.test(before)||/[左右]/.test(after.slice(1))||/[、及和]\s*$/.test(before))return
+  return {m,r:ref(el,m),after}
+ }
+ function talus(el){
+  const x=site(el,/([左右])侧?距骨(?:([内外])侧穹隆|穹隆下?([内外])侧)下?/,/距骨/g)
+  if(!x||/内外侧|外内侧|内、外|外、内/.test(x.after))return
+  const tail=x.after.slice(x.m[0].length)
+  if(/[内外]侧|[，,](?:[^，,]{0,6})(?:胫骨|跟骨|韧带)/.test(tail))return
+  const edema=/^[^，,]{0,18}水肿/.test(tail)
+  const signal=/^[^，,]{0,20}(?:脂抑|压脂|抑脂)?T\s*[12](?:WI|W)?\s*(?:呈|稍|为|略)?[高低]信号/i.test(tail)
+  if(edema||signal)return {...x,edema,dir:x.m[2]||x.m[3]}
+ }
+ // Avoid a generic "unmatched" advisory only when the exact context is unique.
+ function matched(key){
+  const k=result.hits.findIndex(h=>h.i===17&&h.msg==='诊断有'+key+'，所见未匹配对应词，请核对原文')
+  if(k>=0)result.hits.splice(k,1)
+ }
+ const fluid=/(?:^|[。；;，,\n])\s*盆腔内?(?:可见|见|有)(?:少量|少许|微量)液体密度影?\s*(?=[。；;，,\n]|$)/
+ if(fluid.test(F.value)&&/(?:^|[。；;，,\n])\s*盆腔(?:少量|少许|微量)积液\s*(?=[。；;，,\n]|$)/.test(D.value)&&[F,D].every(e=>(e.value.match(/盆腔/g)||[]).length===1))matched('盆腔积液')
+ const artery=t=>t.match(/(?:^|[。；;，,\n])\s*([左右])侧?颈内动脉起始段(?:局部|局限性)?(?:管腔)?(?:变细|狭窄)\s*(?=[。；;，,\n]|$)/)
+ const fa=artery(F.value),da=artery(D.value)
+ if(fa&&da&&fa[1]===da[1]&&[F,D].every(e=>(e.value.match(/颈内动脉/g)||[]).length===1))matched('颈内动脉狭窄')
+ const u=talus(F),v=talus(D)
+ if(u&&v&&(u.edema||v.edema)&&u.m[1]===v.m[1]&&u.dir!==v.dir&&!result.hits.some(h=>h.msg.includes('距骨穹隆')))
+  add(u.m[1]+'距骨穹隆内外侧不一致，所见为'+u.dir+'侧，诊断为'+v.dir+'侧，请核对是否同一处',u.r,v.r)
+ function digit(el){
+  const x=site(el,/([左右])侧?(?:足部?|手部?)?\s*第\s*([1-5一二三四五])\s*([掌跖])骨/,/[掌跖]骨/g)
+  if(!x||/(?:[、和及]|至|[-~～])\s*第?[一二三四五1-5]|第[一二三四五1-5][、和及]/.test(x.after))return
+  const t=x.after.slice(x.m[0].length)
+  if(!/^(?:头部?|颈部?|基底部?|近端|远端|中段|骨干|干)?(?:局部)?(?:可见|见|呈)?(?:骨折|裂纹骨折|线[样状]透亮影|骨皮质(?:连续性)?中断|骨折线)/.test(t))return
+  return {...x,n:Number(x.m[2])||'零一二三四五'.indexOf(x.m[2])}
+ }
+ const a=digit(F),b=digit(D)
+ if(a&&b&&a.m[1]===b.m[1]&&a.m[3]===b.m[3]&&a.n!==b.n&&/骨折/.test(b.after)){
+  if((F.value+D.value).match(/骨折/g)?.length===1){
+   const generic=result.hits.findIndex(h=>h.msg==='骨折 · 所见有可能相关的措辞，请核对是否对应')
+   if(generic>=0)result.hits.splice(generic,1)
+  }
+  add(a.m[1]+'侧'+a.m[3]+'骨编号不一致，所见第'+a.n+'，诊断第'+b.n+'，请核对原图',a.r,b.r)
+ }
+ for(const el of [F,D]){
+  const field=el===F?'所见':'诊断'
+  const placeholder=/(?:[（(【]\s*(?:待填(?:写)?|待补(?:充)?)\s*[）)】]|(?:待填写|待填|待补充)\s*(?:mm|cm|HU|毫米|厘米))/i.exec(el.value)
+  if(placeholder&&!result.hits.some(h=>/占位|待填/.test(h.msg)&&h.refs.some(r=>r.el===el)))
+   add(field+'含待填占位项，请核对原始资料',ref(el,placeholder))
+  const unit=/\d+(?:\.\d+)?\s*[,，、]\s*(?:mm|cm|毫米|厘米)(?![a-z])/i.exec(el.value)
+  if(unit){
+   const at=result.hits.findIndex(h=>h.msg==='疑似漏写 mm，请核对尺寸'&&h.refs.some(r=>{
+    const i=r.pos+(r.sidePos??r.unitPos??r.measurePos??0)
+    return r.el===el&&i+(r.sideWord||"").length>unit.index&&i<unit.index+unit[0].length
+   }))
+   if(at>=0)result.hits.splice(at,1)
+   add(field+'数值与单位之间有多余标点，请核对尺寸',ref(el,unit))
+  }
+  const dup=/。{2,}|，{2,}|；{2,}/.exec(el.value)
+  if(dup)add(field+'有重复标点，请核对',ref(el,dup))
+  const repeated=/(?:未见|未|无)(?:明显)?强化\s*[,，]\s*(?:直径|大小|长径|径)?约?\s*\d+(?:\.\d+)?(?:\s*[×x*]\s*\d+(?:\.\d+)?)?\s*(?:mm|cm|毫米|厘米)\s*[,，]\s*(?:未见|未|无)(?:明显)?强化/i.exec(el.value)
+  if(repeated)add(field+'同一测量前后均有未强化表述，可能重复，请核对',ref(el,repeated))
+ }
+}
 function combined(origF,origD){
  const F={value:rcFold(origF.value)},D={value:rcFold(origD.value)}
 
@@ -737,6 +1014,10 @@ function combined(origF,origD){
  })))
  if(!duplicate)result.hits.push({i:15,msg:h.msg,refs})
  }
+ focus432(result,F,D,false)
+ focus432(result,F,D,true)
+ focus461(result,F,D)
+ focus47(result,F,D)
  const restored=new Set()
  for(const h of result.hits)for(const r of h.refs){
   if(restored.has(r))continue
@@ -749,6 +1030,52 @@ function combined(origF,origD){
  }
  return result
 }
+// RadCheck 4.6. Only fixed IDs cross the clinical boundary.
+const rc46 = (()=>{
+ const schema='RadCheck-Memory-4.6';
+ const topics={
+  slots:'检查层号、HU、日期和模板待填项',
+  repeat:'检查相邻重复词',
+  bone:'检查可能残缺的骨名',
+  mm:'尺寸写成 cm 时提醒核对单位偏好',
+  level:'中文脊柱节段的书写格式',
+  sequence:'长 T1、长 T2 的序列写法',
+  layout:'多部位描述分段',
+  comparison:'复查对照日期'
+ };
+ const ids=Object.keys(topics);
+ function parse(p){
+  if(!p||Object.keys(p).sort().join()!=='enabled,schema'||p.schema!==schema||
+   !Array.isArray(p.enabled)||p.enabled.length>ids.length||new Set(p.enabled).size!==p.enabled.length||
+   !p.enabled.every(x=>typeof x==='string'&&ids.includes(x)))throw Error('请选择 4.6 提醒包');
+  return {schema,enabled:ids.filter(x=>p.enabled.includes(x))}
+ }
+ function matches(text){
+  const found={};
+  if(typeof text!=='string'||text.length>40000)return found;
+  const slot=/(?:实际层数|前次?检查日期[）)]|前片日期[）)]|[男女]性改为|待填|_{3,}|[?？]{2,}|(?:IM|CT\s*值)[ ：:约]*[×Xx？?]{1,4}(?![a-z]))/i;
+  if(slot.test(text))found.slots='有待填文字或模板说明，请核实后处理';
+  if(/(信号|密度|积液|明显|少量|少许|未见|骨折|增生|结节|强化|异常)\s*\1/.test(text))found.repeat='相邻文字重复，请检查编辑处';
+  if(/[左右]侧骨(?:远端|近端|中段)/.test(text))found.bone='“侧骨”后接位置，可能缺少骨名';
+  if(/\d\s*(?:cm\b|厘米)/i.test(text))found.mm='含厘米尺寸，如需统一为 mm 请核对换算';
+  if(/(?:颈|胸|腰)\s*(?:椎\s*)?[0-9一二三四五六七八九十]{1,2}\s*(?:[\/／、至-]|椎体|椎间)/.test(text))found.level='含中文节段，按需核对字母和编号格式';
+  if(/长\s*T[12](?![0-9A-Z])/i.test(text))found.sequence='含长 T1 或长 T2，按需核对序列名称和信号写法';
+  return found
+ }
+ function recall(f,d,p){
+  let active;
+  try{active=parse(p).enabled}catch{return []}
+  if(!active.length||typeof f!=='string'||typeof d!=='string'||!f.trim()||!d.trim()||f.length+d.length>40000)return [];
+  const a=matches(f),b=matches(d);
+  if(!/[\r\n]/.test(f.trim())&&f.length>=75&&/肺|胸腔/.test(f)&&/肝|胆囊|胰腺|腹膜后/.test(f))a.layout='胸腹描述在同一段，按需分段';
+  const all=f+'\n'+d;
+  if(/较前|同前|与前(?:片|次)/.test(all)&&!/(?:\d{4}[-./年]\d{1,2}|[0-9]{1,2}月\d{1,2}日|\b(?:19|20)\d{6}\b)/.test(all)&&!a.slots&&!b.slots)
+   (/(?:较前|同前|与前(?:片|次))/.test(d)?b:a).comparison='含前后比较，如有前片日期请核对';
+  return active.filter(id=>a[id]||b[id]).map(id=>({id,field:a[id]&&b[id]?'两栏':a[id]?'所见':'诊断',message:a[id]||b[id]}))
+ }
+ function hints(f,d,p){return recall(f,d,p).map(x=>'个人记忆 · '+x.field+' · '+x.message)}
+ return {schema,topics,ids,parse,matches,recall,hints}
+})();
 
 const palette=['rc-critical','rc-review']
 let sheet
@@ -781,6 +1108,7 @@ function render(hits,F,a,b){
   let box=doc.createElement('div')
   box.style.cssText='border-top:1px solid #415464;margin-top:9px;padding-top:8px;color:'+color
   box.textContent=h.msg
+  mark47(box,h.msg)
   out.append(box)
   h.refs.forEach((r,j)=>{
    const el=r.el===F?a:b
@@ -835,7 +1163,7 @@ const messages=['是否提交审核？','提交后将不能更改，确认提交
 function dialog(){return [...doc.querySelectorAll('.bootstrap-dialog-message')].find(e=>visible(e)&&messages.includes(e.textContent.trim()))}
 const host=doc.createElement('div'),root=host.attachShadow({mode:'closed'})
 host.style.cssText='position:fixed;bottom:14px;right:14px;z-index:2147483646;max-width:94vw'
-root.innerHTML='<style>section{font:14px/1.65 system-ui;color:#d9e8f4;background:#122435;border:1px solid #406172;border-radius:12px;padding:8px;box-shadow:0 5px 18px #0003}button{font:inherit;cursor:pointer;color:#082f36;background:#70e2cc;border:none;border-radius:7px;padding:6px 12px}pre{font:inherit;white-space:pre-wrap;width:min(324px,80vw);max-height:38vh;overflow:auto;margin:8px}small{padding:6px}</style><section><small>RadCheck 3.3.0</small><button>检查报告</button> <button title="清除结果">×</button><pre hidden></pre></section>'
+root.innerHTML='<style>section{font:14px/1.65 system-ui;color:#d9e8f4;background:#122435;border:1px solid #406172;border-radius:12px;padding:8px;box-shadow:0 5px 18px #0003}button{font:inherit;cursor:pointer;color:#082f36;background:#70e2cc;border:none;border-radius:7px;padding:6px 12px}pre{font:inherit;white-space:pre-wrap;width:min(324px,80vw);max-height:38vh;overflow:auto;margin:8px}small{padding:6px}</style><section><small>RadCheck 4.8.2</small><button>检查报告</button> <button title="清除结果">×</button><pre hidden></pre></section>'
 const out=root.querySelector('pre')
 let last,previous,auto=false
 function clear(){erase();last=null;out.textContent='';out.hidden=true;auto=false}
@@ -922,12 +1250,14 @@ function run(trigger){
  last={a,b,f,d,url:location.href,time:Date.now()};auto=trigger
  if(partial||f.length>12000||d.length>12000)return show('未检查 · 未完成，报告栏为空或过长')
  const F={value:f}, {hits,skip}=combined(F,{value:d})
+ const remembered=rc41.recalls(f,d)
  if(partial)skip.unshift('一栏为空，未完成跨栏核对')
  const suggestions=hits.filter(h=>h.i===17).length
  hits.sort((a,b)=>Number(a.i===17)-Number(b.i===17))
  const title=suggestions?[(hits.length>suggestions?'请核对 '+(hits.length-suggestions)+' 项':''),'相关措辞 '+suggestions+' 项'].filter(Boolean).join(' · '):partial?'未完成 · 报告栏为空':hits.length?'请核对 '+hits.length+' 项':skip.length?'部分内容未匹配':'未命中已覆盖规则 · 仍需核对侧别和遗漏'
- show([title,...skip.map(t=>'△ '+t),'人工复核'+(hits.length?(trigger?'，取消提交后再检查定位':'，点击下方原文定位'):'')+''].join('\n'),hits.length>suggestions?'#ffaca6':suggestions?'#8de4d9':skip.length?'#ffda91':'#c3e6f4')
+ show([...(remembered.length?remembered:[title]),...(remembered.length&&hits.length?[title]:[]),...skip.map(t=>'△ '+t),...rc46.hints(f,d,rc46active()),'人工复核'+(hits.length?(trigger?'，取消提交后再检查定位':'，点击下方原文定位'):'')+''].join('\n'),remembered.length||hits.length>suggestions?'#ffaca6':suggestions?'#8de4d9':skip.length?'#ffda91':'#c3e6f4')
  render(hits,F,a,b)
+ paint47()
  if(trigger&&!partial){
   guard(()=>{if(active())record(f,d)})
   if(read(a)===f&&read(b)===d&&last?.url===location.href)recordDraft(f,d)
@@ -1076,12 +1406,205 @@ doc.addEventListener('compositionend',e=>{composing=false;markEdited(e)},true)
 doc.addEventListener('visibilitychange',()=>{if(doc.hidden){composing=false;cancelIdle()}})
 window.addEventListener('pagehide',cancelIdle)
 
+// RadCheck 4.1. The only persisted values are fixed pattern IDs.
+function rc41Patterns(f,d){
+ const tags=new Set(),lines=s=>s.replace(/[ \t　]/g,'').split(/[。；;\n\r！？]+/).filter(Boolean)
+ const rx={"Lumbar": "腰\\s*([一二三四五1-5])\\s*(?:[-–—－/／⁄]\\s*)?(腰|骶)?\\s*([一二三四五1-5])(?![一二三四五六七八九十\\d])", "Renal": "([左右])侧?肾(?:脏)?(?!上腺|周|门|盂|盏|动脉|静脉)", "Thyroid": "甲状腺([左右])侧?叶|([左右])(?:侧|叶)?甲状腺", "Phase": "动脉期|静脉期|门脉期|延迟期|皮质期|实质期|髓质期|平扫", "Position": "上极|中部|下极|峡部", "Risk": "未见|未及|未发现|未示|未显示|未明确|未检出|无明显|无强化|否认|排除|不除外|术后|切除|既往|上次|前次|可能|考虑|疑似|待定|待排|双|两侧|多发|分别|甲状旁腺|后方|肾上腺|肾周|输尿管|淋巴结|[?？]", "Uncertain": "未见|不见|否认|排除|无明显|未发现|术后|既往|疑似|可能|未提示|不除外|双侧|双肺|双肾|[无否]"}
+ const skip=s=>new RegExp(rx.Uncertain).test(s)
+ const F=lines(f),D=lines(d)
+ function lumbar(s){
+  const num=c=>'零一二三四五'.indexOf(c)>0?'零一二三四五'.indexOf(c):Number(c)
+  return s.replace(new RegExp(rx.Lumbar,'g'),(raw,left,region,right)=>{
+   if(!/[一二三四五骶\-–—－/／⁄]/.test(raw))return raw
+   const a=num(left),b=num(right)
+   if(region==='骶')return a===5&&b===1?'L5/S1':raw
+   return b===a+1?'L'+a+'/'+b:raw
+  })
+ }
+ function focusSide(sentences,thyroid){
+  const candidates=sentences.filter(s=>thyroid?s.includes('甲状腺')&&s.includes('结节'):s.includes('肾')&&/强化(?:结节|灶)/.test(s))
+  if(candidates.length!==1)return null
+  const s=candidates[0],m=s.match(new RegExp(thyroid?rx.Thyroid:rx.Renal))
+  const phases=s.match(new RegExp(rx.Phase,'g'))||[],positions=s.match(new RegExp(rx.Position,'g'))||[]
+  if(!m||new RegExp(rx.Risk).test(s)||s.match(/[左右]/g)?.length!==1||
+     (thyroid?/肺|乳腺|腮腺|无结节|可疑/:/肝|胰|脾|肺|胆囊|可疑/).test(s)||
+     m.index>s.indexOf(thyroid?'结节':'强化')||phases.length>1||positions.length>1||/[，,、]/.test(s))return null
+  return {side:m[0].includes('左')?'左':'右',key:[positions[0],phases[0],s.includes('结节')?'结节':'灶'].join('|')}
+ }
+ for(const thyroid of [true,false]){
+  const a=focusSide(F,thyroid),b=focusSide(D,thyroid)
+  if(a&&b&&a.side!==b.side&&a.key===b.key)tags.add('侧别 · '+(thyroid?'甲状腺结节':'肾强化灶'))
+ }
+ const levelF=lines(lumbar(f)),levelD=lines(lumbar(d))
+ for(const noun of ['突出','膨出','脱出']){
+  const levels=sentences=>{
+   const result=new Set()
+   for(const s of sentences){
+    if(skip(s)||!s.includes('椎间盘')||!s.includes(noun)||['突出','膨出','脱出'].filter(x=>s.includes(x)).length!==1)continue
+    for(const [,a,i,b,j] of s.toUpperCase().matchAll(/(?<![A-Z0-9])([CTL])(\d{1,2})[／/\-–]([CTLS]?)(\d{1,2})(?!\d)/g))result.add(a+i+'/'+(a===b?'':b)+j)
+   }
+   return [...result]
+  }
+  const before=levels(levelF)
+  for(const level of levels(levelD)){
+   const region={C:'颈椎',L:'腰椎',T:'胸椎'}[level[0]]
+   if(!before.includes(level)&&(f.includes(region)||before.some(x=>x[0]===level[0])))tags.add('节段 · '+region+'间盘'+noun)
+  }
+ }
+ function size(s){
+  const m=s.match(/(\d{1,3}(?:\.\d{1,3})?)(mm|cm|毫米|厘米)/i)
+  if(!m||s.match(/\d+(?:\.\d+)?/g)?.length!==1||/[×~～<>]|多发|较前|前次|短径|距离|层厚|直径范围|其余|数枚|分别|散在/.test(s))return null
+  return Math.round(Number(m[1])*(/cm|厘米/i.test(m[2])?10000:1000))
+ }
+ for(const organ of ['肺','肾','肾上腺','乳腺','甲状腺','卵巢','肩关节','膝关节','髋关节','胸腔','输尿管']){
+  for(const what of ['结节','结石','囊肿','积液','骨折','肿块','积气']){
+   const matches=s=>s.includes(organ)&&s.includes(what)
+   const x=F.filter(matches),y=D.filter(matches)
+   if(x.length!==1||y.length!==1)continue
+   const a=x[0],b=y[0],key=organ+what
+   if(key==='肾结节'&&[a,b].some(t=>t.includes('强化结节')))continue
+   if(key==='甲状腺结节'&&[a,b].some(t=>t.includes('甲状旁腺')))continue
+   if(new RegExp('(?:未见|无)(?:明显)?'+what).test(a)&&!skip(b)&&!/[，,、]|其余/.test(a))tags.add('否定 · '+key)
+   const side=s=>skip(s)||/双|两|分别/.test(s)||s.match(/[左右]/g)?.length!==1?null:s.match(new RegExp('([左右])侧?'+organ+(organ==='肾'?'(?!上腺)':'')))?.[1]
+   const u=side(a),v=side(b)
+   if(!u||!v)continue
+   if(u!==v){if(key!=='甲状腺结节')tags.add('侧别 · '+key)}
+   else if(size(a)&&size(b)&&size(a)!==size(b))tags.add('尺寸 · '+key)
+  }
+ }
+ return [...tags]
+}
+function rcSameSentences(x,y){
+ const parts=s=>s.split(/(?<=[。！？；;])|[\r\n]+/).map(t=>t.replace(/\s/g,'')).filter(Boolean).sort()
+ return JSON.stringify(parts(x))===JSON.stringify(parts(y))
+}
+function rc41Change(x,y){
+ if(x.replace(/\s/g,'')===y.replace(/\s/g,''))return '未修改'
+ if(rcSameSentences(x,y))return '仅调整句序'
+ let i=0,j=0,n=Math.min(x.length,y.length)
+ while(i<n&&x[i]===y[i])i++
+ while(i+j<n&&x[x.length-j-1]===y[y.length-j-1])j++
+ while(i&&i+j===n&&/[a-z0-9]/i.test(x[i-1])&&x[x.length-j-1]===y[y.length-j-1]){i--;j++}
+ const mark=s=>s.slice(Math.max(0,i-16),i)+'【'+s.slice(i,s.length-j)+'】'+s.slice(s.length-j,s.length-j+16)
+ return '\n原　'+mark(x)+'\n现　'+mark(y)
+}
+function rc41Trail(){
+ let drafts=[],key='',seq=0
+ const reset=()=>{drafts=[];seq=0;key=''}
+ function bind(id){
+  if(!id||id!==key){reset();key=id||'';return false}
+  return true
+ }
+ function push(id,p){
+  bind(id)
+  if(!key||!p?.findings||!p.impression){reset();return}
+  const {findings:f,impression:d}=p,old=drafts.at(-1)
+  if(old&&old.f.replace(/\s/g,'')===f.replace(/\s/g,'')&&old.d.replace(/\s/g,'')===d.replace(/\s/g,''))return
+  drafts.push({f,d,i:++seq,at:new Date().toLocaleTimeString('zh-CN',{hour12:false})})
+  if(drafts.length>40)drafts.splice(1,1)
+ }
+ function delta(i,first){
+  const now=drafts[i],prev=drafts[first?0:i-1]
+  if(!prev||prev===now||!now)return null
+  const blocked=new Set(rc41Patterns(now.f,now.d))
+  const reordered=rcSameSentences(prev.f,now.f)&&rcSameSentences(prev.d,now.d)
+  return {text:'所见　'+rc41Change(prev.f,now.f)+'\n\n诊断　'+rc41Change(prev.d,now.d),choices:reordered?[]:rc41Patterns(prev.f,prev.d).filter(k=>!blocked.has(k))}
+ }
+ return {reset,bind,push,delta,get rows(){return drafts}}
+}
+function rc41Panel(){
+ const trail=rc41Trail(),panel=doc.createElement('details')
+ const prefix='rc41Confirmed_'+(rcLocal?'lan_':'web_')
+ panel.innerHTML='<summary>修改轨迹与记忆</summary><small>原文只在当前检查页保留，最多 40 稿。确认后只保存差异类别，不自动改报告。</small><div><button type="button">记录当前稿</button> <button type="button">清空轨迹</button></div><select style="max-width:100%"></select><label><input type="checkbox">对比首稿</label><div style="white-space:pre-wrap;max-height:24vh;overflow:auto;overflow-wrap:anywhere"></div><div></div><p role="status"></p><b>已确认的提醒</b><div></div>'
+ root.querySelector('section').append(panel)
+ const [take,clear]=panel.querySelectorAll('button'),title=panel.querySelector('summary'),sel=panel.querySelector('select'),first=panel.querySelector('input'),note=panel.querySelector('p')
+ const [,display,actions,book]=panel.querySelectorAll('div')
+ function id(){
+  const ids=['studyUID','studyUid','examUID','examUid','clinicalDataUid','clinicalDataUID','accessNumber']
+  const stable=ids.some(k=>{
+   const group=doc.querySelectorAll('#'+k)
+   const v=group.length===1?String(group[0].value||group[0].textContent||'').trim():''
+   return v.length>=5&&!/^(null|undefined|0+|\*+)$/i.test(v)
+  })
+  return stable?idleIdentity()+JSON.stringify(ids.map(k=>{const e=doc.getElementById(k);return e?.value||e?.textContent||''})):''
+ }
+ function action(parent,label,fn){
+  const b=doc.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>libGuard(fn);parent.append(b)
+ }
+ function list(){
+  book.replaceChildren()
+  const ks=GM_listValues().filter(k=>k.startsWith(prefix)&&GM_getValue(k,false)===true)
+  if(!ks.length)book.textContent='暂无'
+  for(const key of ks)action(book,'忘记 · '+key.slice(prefix.length),()=>{
+   if(confirm('撤销这项提醒？')){GM_deleteValue(key);list();note.textContent='已撤销，下次核对生效。'}
+  })
+ }
+ function render(){
+  actions.replaceChildren();display.textContent='';note.textContent=''
+  const i=Number(sel.value),item=trail.rows[i]
+  if(!item){note.textContent=id()?'先记录一稿，再修改并停笔约 2 秒。':'未取得稳定的检查标识，暂停跟踪。';return}
+  const change=trail.delta(i,first.checked)
+  if(!change){display.textContent='首稿\n'+item.f+'\n\n'+item.d;return}
+  display.textContent=change.text
+  note.textContent=change.choices.length?'只确认实际纠错，正常续写无需操作。':'未识别到已消失的四类差异，仅显示轨迹。'
+  for(const pattern of change.choices)action(actions,'确认记忆 · '+pattern,()=>{
+   if(!trail.bind(id())||trail.rows[i]!==item){reset();return}
+   if(!confirm('请确认是同一份报告的实际纠错。以后同类差异会再次提醒。\n'+pattern))return
+   if(!trail.bind(id())||trail.rows[i]!==item){reset();return}
+   GM_setValue(prefix+pattern,true);note.textContent='已确认，下次核对生效。';list()
+  })
+ }
+ function refresh(){
+  title.textContent='修改轨迹与记忆 · '+trail.rows.length+' 稿'
+  sel.replaceChildren()
+  for(let i=trail.rows.length-1;i>=0;i--){const r=trail.rows[i];sel.add(new Option('第 '+r.i+' 稿  '+r.at,String(i)))}
+  display.textContent='';actions.replaceChildren();note.textContent=''
+  if(panel.open)render()
+ }
+ function reset(){trail.reset();refresh()}
+ function capture(pair){
+  const k=id()
+  if(!k||!pair||uncertainPrivacy(pair)){reset();return}
+  trail.push(k,pair);refresh()
+ }
+ function manual(){
+  const [a,b]=fields()
+  if(!a||!b||!id()){reset();return}
+  capture(reportPair(read(a),read(b)))
+  if(!trail.rows.length)note.textContent='未能安全记录，请核对完整性和身份信息。'
+ }
+ function poll(a,b){
+  if(!trail.rows.length)return
+  if(!a||!b||!trail.bind(id()))reset()
+ }
+ function recalls(f,d){
+  try{return rc41Patterns(f,d).filter(p=>GM_getValue(prefix+p,false)===true).map(p=>'纠错记忆 · '+p+'，请核对原文')}
+  catch{return ['纠错记忆暂不可用']}
+ }
+ take.onclick=()=>libGuard(manual);clear.onclick=reset
+ panel.ontoggle=()=>libGuard(()=>{if(panel.open){poll(...fields());refresh();list()}else{display.textContent='';actions.replaceChildren()}})
+ sel.onchange=first.onchange=()=>libGuard(()=>{poll(...fields());render()})
+ doc.addEventListener('beforeinput',e=>{
+  if(!e.isTrusted||doc.hidden||e.isComposing)return
+  try{
+   const [a,b]=fields()
+   if(!a||!b||![a,b].some(t=>t===e.target||t.contains(e.target))||!captureOn())return
+   poll(a,b)
+   if(!trail.rows.length&&read(a).trim()&&read(b).trim())manual()
+  }catch{reset()}
+ },true)
+ window.addEventListener('pagehide',reset)
+ return {capture,poll,recalls,reset}
+}
+const rc41=rc41Panel()
+
 function recordDraft(f,d){
  cancelIdle()
  libGuard(()=>{
   if(!captureOn())return
   const pair=reportPair(f,d)
   if(!pair||uncertainPrivacy(pair)){archiveStatus('跳过，请手动预览');return}
+  try{rc41.capture(pair)}catch{rc41.reset()}
   const stored=putPair(pair,false)
   archiveStatus(stored.duplicate?'重复已跳过':'两栏文本已保存')
  })
@@ -1102,7 +1625,7 @@ previewPair.onclick=()=>libGuard(()=>{
 togglePair.onclick=()=>libGuard(()=>{
  const next=!captureOn()
  if(next&&!confirm('仅在单位允许且个人专用的浏览器启用。编辑停笔或出现提交询问时保存两栏文本，取消提交也保留。过滤可能漏掉个人信息。油猴存储未另加密，后续报告页也会生效。确认开启？'))return
- cancelIdle();GM_setValue(archiveSwitch,next);archiveRefresh()
+ if(!next)rc41.reset();cancelIdle();GM_setValue(archiveSwitch,next);archiveRefresh()
  libMsg.textContent=next?'已开启。编辑两栏后停笔约 2 秒即可保存。':'已暂停，已有记录保留。'
 })
 browsePair.onclick=()=>libGuard(()=>{archiveRefresh();const i=libKeys.findIndex(k=>!GM_getValue(k,null)?.reviewed);browseAt(Math.max(i,0))})
@@ -1126,7 +1649,7 @@ deletePair.onclick=()=>libGuard(()=>{
 })
 clearPairs.onclick=()=>libGuard(()=>{
  if(!confirm('永久清空当前站点的本地报告库并关闭自动记录？不影响词频或影联网报告。'))return
- cancelIdle();GM_setValue(archiveSwitch,false);hidePair()
+ rc41.reset();cancelIdle();GM_setValue(archiveSwitch,false);hidePair()
  for(const k of pairedKeys())GM_deleteValue(k)
  GM_deleteValue(choiceKey);memorySnapshot=null;memoryClear();GM_deleteValue(weeklyKey);weeklyText.textContent='';weeklyTitle.textContent='语言周报';archiveRefresh();libMsg.textContent='已清空并暂停自动记录。'
 })
@@ -1210,7 +1733,6 @@ function languageProfile(){
  }
  return {take,finish,tokens}
 }
-
 const weekly=doc.createElement('details')
 weekly.innerHTML='<summary>语言周报</summary><small>全库含草稿 · 数字和标点变化合并计频 · 推荐至少出现于 3 种文本组合</small><div style="white-space:pre-wrap;max-height:35vh;overflow:auto"></div><button type="button">立即统计</button><button type="button">导出词频</button>'
 root.querySelector('section').append(weekly)
@@ -1228,6 +1750,168 @@ memoryBar.innerHTML='<small>用语记忆 · 点击候选仅复制</small><div></
 root.querySelector('section').insertBefore(memoryBar,weekly)
 const memoryList=memoryBar.querySelector('div')
 let memorySnapshot=null
+const dict42=new Set(["脑实质","大脑半球","额叶","顶叶","颞叶","枕叶","岛叶","基底节区","丘脑","视丘","内囊","外囊","放射冠","半卵圆中心","小脑半球","小脑蚓部","脑干","中脑","脑桥","桥脑","延髓","侧脑室","第三脑室","第四脑室","蛛网膜下腔","硬膜下","硬膜外","脑白质","海马","胼胝体","垂体","视神经","听神经","三叉神经","面神经","上颌窦","筛窦","额窦","蝶窦","鼻腔","鼻咽","口咽","声带","腮腺","颌下腺","舌下腺","甲状腺","甲状腺峡部","颈部淋巴结","颌下淋巴结","颈动脉","颈内动脉","颈外动脉","椎动脉","颈静脉","眼眶","眼球","颞下颌关节","气管","主支气管","叶支气管","段支气管","肺上叶","肺中叶","肺下叶","肺段","肺门","纵隔","纵隔淋巴结","心包","心脏","冠状动脉","主动脉","肺动脉","上腔静脉","胸膜","胸腔","肋骨","胸骨","胸椎","乳腺","腋窝淋巴结","食管","肝左叶","肝右叶","尾状叶","肝门","胆囊","胆总管","肝内胆管","门静脉","肝静脉","胰腺","十二指肠","空肠","回肠","结肠","乙状结肠","直肠","阑尾","肠系膜","腹膜后","下腔静脉","肾上腺","肾盂","肾盏","肾窦","肾周","输尿管","膀胱","前列腺","精囊腺","睾丸","子宫","宫颈","宫腔","内膜","肌层","卵巢","输卵管","附件区","阴道","盆壁","腹股沟","疝囊","颅骨","颈椎","腰椎","骶骨","尾骨","椎体","椎弓","椎管","椎间盘","棘突","骨盆","髂骨","骶髂关节","髋关节","股骨头","股骨颈","股骨干","膝关节","髌骨","半月板","交叉韧带","侧副韧带","胫腓骨","踝关节","距骨","跟骨","足舟骨","肩关节","肩锁关节","肱骨","肘关节","桡骨","尺骨","腕关节","掌骨","指骨","锁骨","肩胛骨","肌腱","韧带","关节腔","软组织","肌肉","脂肪间隙","脑室系统","脑膜","神经","脊髓","鼻窦","鼻部","咽部","唾液腺","颈部","淋巴结","血管","大血管","肝血管","眼部","关节","骨骼","脊柱","骨关节","股骨","手部","足部","骨髓","气道","胸部","腹部","腹腔","腹壁","盆腔","消化","肠管","胆道","胆囊周围","呼吸系统","泌尿","循环","女性生殖","内分泌","耳鼻喉","皮肤","多部位","结节","肺结节","磨玻璃结节","实性结节","肿块","团块","占位","囊肿","息肉","结石","钙化灶","积液","胸腔积液","胸水","胸膜腔积液","心包积液","腹腔积液","盆腔积液","假性囊肿","气胸","胸膜腔积气","皮下气肿","气腹","气液平","胸膜增厚","支气管扩张","肺不张","实变","磨玻璃影","斑片影","条索影","网状影","蜂窝影","空洞","空腔","结节样强化","环形强化","不均匀强化","渐进性强化","低密度灶","高密度影","等密度","混杂密度","低回声","高回声","无回声","混合回声","弥散受限","水肿","出血","血肿","软化灶","缺血灶","梗死灶","脱髓鞘","脑萎缩","脑积水","中线移位","脑疝","椎间盘膨出","椎间盘突出","椎间盘脱出","椎管狭窄","骨质增生","骨质破坏","骨折","骨不连","骨膜反应","骨髓水肿","关节积液","关节腔积液","关节内积液","滑膜增厚","关节间隙狭窄","半月板撕裂","韧带损伤","肌腱损伤","淋巴结增大","淋巴结钙化","胆管扩张","肾盂扩张","输尿管扩张","膀胱壁增厚","前列腺增大","子宫增大","内膜增厚","卵巢囊肿","附件区包块","肠壁增厚","肠梗阻","憩室","龛影","肺气肿","肺大疱","支气管充气征","树芽征","晕征","反晕征","分叶","毛刺","胸膜凹陷","血管集束","空泡征","支气管截断","条状强化","动脉期强化","廓清","斑点状钙化","蛋壳样钙化","液液平","假包膜","角化灶","肺炎","病毒性肺炎","肺结核","肺真菌病","肺脓肿","肺腺癌","肺鳞癌","小细胞肺癌","肺转移瘤","肺结节病","尘肺","间质性肺病","肺栓塞","肺水肿","慢性阻塞性肺疾病","肺大疱破裂","胸膜炎","纵隔肿瘤","胸腺瘤","淋巴瘤","淋巴结转移","冠状动脉粥样硬化","心肌梗死","主动脉瘤","主动脉夹层","脑梗死","脑梗塞","脑出血","蛛网膜下腔出血","脑动脉瘤","脑血管狭窄","脑白质病变","颅内占位","脑膜瘤","胶质瘤","脑转移瘤","垂体瘤","听神经瘤","鼻窦炎","鼻息肉","乳突炎","腺样体肥大","甲状腺结节","甲状腺癌","桥本甲状腺炎","腮腺肿瘤","颌下腺炎","颈部淋巴结炎","骨关节炎","类风湿关节炎","强直性脊柱炎","骶髂关节炎","腰椎间盘突出症","腰椎管狭窄症","脊柱退行性变","脊柱侧弯","骨质疏松","骨肿瘤","骨转移瘤","骨髓炎","股骨头坏死","半月板损伤","交叉韧带损伤","肩袖损伤","腱鞘炎","脂肪肝","肝硬化","肝囊肿","肝血管瘤","肝癌","肝转移瘤","胆囊结石","胆囊炎","胆囊息肉","胆管结石","胆道梗阻","胰腺炎","胰腺癌","胰腺囊肿","脾大","脾梗死","食管癌","胃癌","结直肠癌","阑尾炎","憩室炎","腹股沟疝","腹膜转移","肾结石","肾盂结石","肾盏结石","肾内结石","肾囊肿","肾积水","肾盂积水","肾癌","肾盂癌","肾错构瘤","肾萎缩","输尿管结石","膀胱结石","膀胱炎","膀胱癌","前列腺增生","前列腺癌","子宫肌瘤","子宫腺肌病","子宫内膜癌","宫颈癌","卵巢肿瘤","异位妊娠","盆腔炎","乳腺增生","乳腺纤维腺瘤","乳腺癌","乳腺炎","鞘膜积液","附睾炎","肿瘤","炎症","脓肿","感染","职业性","外科","血管瘤","肺癌","纤维化","增生","腺瘤","转移瘤","扩张","狭窄","闭塞","积水","膨出","突出","脱出","不张","退行性变","骨转移","冠脉钙化","内膜片","瘤样扩张","快进快出","胆囊壁增厚","强回声伴声影","肌层回声不均","肌层低回声团","附件区囊实性包块","半月板信号增高","股骨头塌陷","骶髂关节面侵蚀","脑沟增宽","厚壁空洞","肺纤维灶","肺上叶尖后段","肺上叶前段","肺下叶背段","肺下叶基底段","右肺中叶内侧段","右肺中叶外侧段","肾上极","肾下极","肾实质","输尿管上段","输尿管中段","输尿管下段","膀胱三角区","膀胱颈","前列腺移行带","前列腺外周带","精囊","子宫体","子宫颈","子宫内膜","子宫肌壁","乳腺外上象限","乳腺内上象限","乳腺外下象限","乳腺内下象限","乳腺乳晕区","鼻中隔","鼻甲","会厌","梨状窝","声门上区","声门区","甲状腺左叶","甲状腺右叶","甲状腺锥状叶","腮腺浅叶","腮腺深叶","下颌骨","颧骨","中耳","乳突","鞍区","松果体","脉络丛","大脑脚","小脑扁桃体","脊髓圆锥","马尾","硬脊膜囊","腰大肌","竖脊肌","髋臼","半月板前角","半月板后角","前交叉韧带","后交叉韧带","跟腱","腕骨","胸锁关节","膈肌","心脏瓣膜","支气管壁增厚","肺纹理紊乱","肺门增大","小叶间隔增厚","牵拉性支气管扩张","支气管血管束增粗","瘢痕","门静脉增宽","食管胃底静脉曲张","脾静脉增宽","肝表面不光整","肝内胆管扩张","胆囊壁毛糙","胆囊增大","胆总管增宽","胰管扩张","胰腺钙化","胰腺萎缩","双轨征","肠壁积气","腹膜后淋巴结增大","肠系膜淋巴结增大","肾周渗出","肾皮质变薄","膀胱小梁化","前列腺钙化","宫腔积液","宫颈增大","宫颈纳囊","卵巢增大","乳腺肿块","乳腺钙化","腋窝淋巴结增大","甲状腺弥漫性肿大","甲状腺钙化","上颌窦黏膜增厚","鼻甲肥大","腺样体增大","乳突气房积液","中耳积液","扁桃体增大","硬膜下高密度影","硬膜外高密度影","蛛网膜下腔高密度影","脑室扩大","脑沟变浅","颅内钙化灶","脊髓受压","椎体变扁","椎体楔形变","椎体滑脱","黄韧带肥厚","关节面硬化","关节间隙增宽","骨赘形成","骨皮质中断","骨皮质皱褶","金属伪影","浸润","胸膜增厚粘连","支气管炎","慢性胰腺炎","肝内胆管结石","胆囊腺肌症","胆囊癌","胆管癌","脾囊肿","脾破裂","肾盂肾炎","肾结核","肾挫伤","输尿管狭窄","膀胱憩室","肾上腺腺瘤","肾上腺增生","精索静脉曲张","子宫内膜息肉","子宫内膜增生","卵巢畸胎瘤","宫颈囊肿","亚急性甲状腺炎","鼻咽癌","腮腺炎","扁桃体炎","中耳炎","食管裂孔疝","胃溃疡","结肠炎","肠套叠","肠穿孔","腹膜炎","腹腔脓肿","硬膜下血肿","硬膜外血肿","脑挫裂伤","脑水肿","骨髓瘤","淋巴结结核","胸腺增生","纵隔气肿","心包炎","心包囊肿","支气管囊肿","肺错构瘤","肺炎性假瘤","结核性胸膜炎","胫骨平台骨折","颈椎病","腰椎滑脱","膝关节退行性变","骨软骨瘤","硬膜下积液","脑膜炎","边界清晰","边界不清","边界模糊","边界光整","边缘光滑","边缘毛糙","界限清楚","界限不清","类圆形","椭圆形","圆形","分叶状","不规则形","形态饱满","形态变扁","磨玻璃密度","实性密度","混杂密度影","水样密度","脂肪密度","钙化密度","低密度","高密度","均匀强化","边缘强化","分隔强化","渐进性延迟强化","强化程度减低","强回声","等回声","点状强回声","等信号","信号均匀","信号不均匀","信号混杂","散在","弥漫","弥漫性","局限性","单发结节","多发结节","多发斑片影","大小约","直径约","长径约","范围约","大小不等","体积增大","内见分隔","可见分隔","内见液化坏死","中心坏死","内见气体","包膜完整","包膜不完整","点状钙化","粗大钙化","弧形钙化","斑片状钙化","稳定","表浅","深部","沿支气管分布","胸膜下分布","阴性","阳性","未见异常","未见明显异常","未见明确异常","未见异常密度影","未见明显异常密度影","未见明显病变","影像表现未见明显异常","大致正常","基本正常","未见明显异常改变","余无特殊","余未见明显异常","余无异常","其余未见异常","余无著变","形态正常","大小正常","位置正常","显示清晰","走行自然","未见明显扩大","形态显示可","第一","第二","第三","第四","第五","其一","其二","前者","后者","较大者","较小者","最大者","最小者","探及","显示","所示","表现为","支持","考虑","随诊","对比","正常","肠管扩张","胃壁增厚","肠系膜脂肪密度增高","肾周筋膜增厚","肾实质变薄","精囊腺增大","主动脉钙化","下腔静脉增宽","肝静脉增宽","肝大","门静脉积气","腹主动脉瘤样扩张","肝内胆管积气","肺内结节","双肺多发结节","粟粒样结节","纵隔淋巴结增大","肺门淋巴结增大","上颌窦积液","鼻中隔偏曲","颌下淋巴结增大","腮腺肿大","乳头内陷","皮肤增厚","脑软化","骶髂关节面硬化","关节面下囊变","椎体终板炎","椎间隙变窄","椎体血管瘤","肋骨骨皮质中断","锁骨骨皮质中断","腕骨骨质不连续","距骨骨髓水肿","跟腱增粗","肩袖肌腱信号增高","关节囊积液","消化道穿孔","肠缺血","心力衰竭","动脉粥样硬化","淋巴结炎","脑脓肿","精囊炎","脂膜炎","间皮瘤","慢性前列腺炎","慢性宫颈炎","慢性肾盂肾炎","椎间盘退变","肩周炎","跟腱炎","肋骨骨折","锁骨骨折","腕骨骨折","距骨骨软骨损伤","膀胱出口梗阻","胆肠吻合术后","左侧","右侧","双侧","双肺","两肺","左肺","右肺","双肾","左肾","右肾","上叶","中叶","下叶","上段","中段","下段","肺内","肝内","肝实质","肾内","可见","见","散见","多发","单发","少许","少量","多枚","数枚","多个","一枚","一类","呈","示","点状","点片状","片状","斑片状","条索状","条状","线状","结节状","磨玻璃","实性","微小","小结节","液性","囊性","软组织密度","密度影","结节影","小结节影","低信号","高信号","异常信号","异常","密度","均匀","不均匀","尚均匀","未见","未见明显","未见明确","未见确切","未发现","未见确切异常","有无","明显","明确","轻度","稍","稍高","稍低","增强扫描","增强后","增强扫描后","强化","强化不均匀","呈不均匀强化","未见明显强化","未见明确强化","边界","边缘","轮廓","边界尚清","边界清楚","边界欠清","边缘清晰","边缘光整","光滑","清晰","尚清","模糊","欠清","形态","大小","形态大小","形态规则","如常","尚可","尚光整","未见增大","未见增大淋巴结","未见明显肿大淋巴结","较大","较前","较前相仿","较前无明显变化","较前未见明显变化","较前增大","较前缩小","较前吸收","较前减少","较前增多","短径约","最大径约","约为","测得","考虑为","首先考虑","多考虑","倾向","倾向于","可能","可能性大","可能性较大","不除外","不能除外","不排除","建议","建议复查","建议随访","建议定期复查","建议随诊","建议结合临床","请结合临床","结合临床","进一步检查","随访复查","定期随访","必要时","术后","术后改变","退行性改变","中线结构居中","腰椎生理曲度变直","腰椎生理曲度","腰椎退变","硬膜囊受压","脊髓信号","改变","伴","并","影","灶","无明显骨质破坏","未见明显骨质破坏","未见骨质破坏","未见明显肿大淋巴结影","未见明确异常信号","未见明显异常信号","未见积液"])
+function token42(t){
+ if(typeof t!=='string'||!/^[\u3400-\u9fff]{2,14}$/.test(t))return false
+ if(dict42.has(t))return true
+ let at=new Set([0])
+ for(let i=0;i<4;i++){
+  let next=new Set()
+  for(const j of at)for(let k=j+1;k<=t.length;k++)if(dict42.has(t.slice(j,k)))next.add(k)
+  if(next.has(t.length))return true
+  at=next
+ }
+ return false
+}
+function check42(p){
+ const ok=b=>{if(!b)throw Error('包格式或词表不兼容')}
+ const int=(n,lo,hi)=>ok(Number.isSafeInteger(n)&&n>=lo&&n<=hi)
+ ok(p&&p.schema==='RadCheck-Knowledge-4.2'&&Object.keys(p).sort().join()==='findings,forms,impression,links,schema')
+ int(p.forms,5,2000000)
+ for(const items of [p.findings,p.impression]){
+  ok(Array.isArray(items)&&items.length<=1200)
+  const seen=new Set()
+  for(const pair of items){
+   ok(Array.isArray(pair)&&pair.length===2&&token42(pair[0])&&!seen.has(pair[0]));seen.add(pair[0])
+   int(pair[1],5,p.forms)
+  }
+ }
+ ok(p.findings.length+p.impression.length>0&&Array.isArray(p.links)&&p.links.length<=300)
+ const used=new Set()
+ for(const a of p.links){
+  ok(Array.isArray(a)&&a.length===3)
+  const [i,j,n]=a
+  int(i,0,p.findings.length-1);int(j,0,p.impression.length-1);int(n,5,Math.min(p.findings[i][1],p.impression[j][1]))
+  ok(!used.has(i+','+j));used.add(i+','+j)
+ }
+ return p
+}
+
+const rc46key='rcPreferences46_'+(rcLocal?'lan':'web')
+const rc46box=doc.createElement('details')
+rc46box.innerHTML='<summary>个人记忆 · 4.6</summary><small>只读提示 · 不计入质控项。导入个人记忆中心导出的提醒包。</small><p role="status"></p><input type="file" hidden accept=".json"><button type="button">导入提醒包</button><button type="button">停用并移除</button>'
+root.querySelector('section').insertBefore(rc46box,weekly)
+const rc46file=rc46box.querySelector('input'),[rc46add,rc46remove]=rc46box.querySelectorAll('button'),rc46msg=rc46box.querySelector('p')
+function rc46active(){
+ try{return rc46.parse(GM_getValue(rc46key,null))}catch{return {schema:rc46.schema,enabled:[]}}
+}
+function rc46paint(){
+ const on=rc46active().enabled
+ rc46msg.textContent=on.length?'已启用 '+on.length+' 项 · '+on.map(k=>rc46.topics[k]).join('、'):'未启用'
+}
+rc46box.ontoggle=rc46paint
+rc46paint()
+rc46add.onclick=()=>{rc46file.value='';rc46file.click()}
+rc46file.onchange=async()=>{
+ const file=rc46file.files[0];if(!file)return
+ try{
+  if(file.size>4096)throw Error()
+  const pack=rc46.parse(JSON.parse((await file.text()).replace(/^\uFEFF/,'')))
+  if(!confirm('替换本站的 4.6 提醒设置？\n'+(pack.enabled.map(k=>rc46.topics[k]).join('\n')||'全部停用')))return
+  GM_setValue(rc46key,pack);clear();rc46paint()
+ }catch{rc46msg.textContent='未导入，请检查 4.6 提醒包与本机存储。'}
+ finally{rc46file.value=''}
+}
+rc46remove.onclick=()=>{GM_deleteValue(rc46key);clear();rc46paint()}
+
+// A flag describes the category only. No report text or occurrence history is stored.
+const feedbackKey47='rcFeedback47_'+(rcLocal?'lan':'web')
+const feedbackBox47=doc.createElement('details')
+feedbackBox47.innerHTML='<summary>误报反馈 · 4.7</summary><small>勾选曾有误报的类别，取消勾选即可撤销。只保存在本机。提醒继续显示，不改变核对结果。</small><div></div><small role="status"></small>'
+root.querySelector('section').insertBefore(feedbackBox47,weekly)
+function read47(){
+ const x=GM_getValue(feedbackKey47,[])
+ if(!Array.isArray(x)||!x.every(k=>topics47.includes(k)))throw Error('Invalid feedback')
+ return new Set(x)
+}
+function paint47(){
+ const note=feedbackBox47.lastElementChild
+ let flags
+ try{flags=read47();note.textContent='已标记 '+flags.size+' 类'}catch{note.textContent='反馈读取失败，原提示仍保留。';return}
+ for(const e of feedbackBox47.querySelectorAll('input'))e.checked=flags.has(e.value)
+ for(const button of out.querySelectorAll('[data-feedback47]')){
+  const on=flags.has(button.dataset.feedback47)
+  button.textContent=on?'此类曾报误报 · 撤销':'标记此类误报'
+  button.setAttribute('aria-pressed',String(on))
+ }
+}
+function change47(topic,on){
+ if(!topics47.includes(topic))return
+ try{
+  const flags=read47()
+  if(on??!flags.has(topic))flags.add(topic);else flags.delete(topic)
+  GM_setValue(feedbackKey47,topics47.filter(k=>flags.has(k)))
+  paint47()
+ }catch{
+  paint47();feedbackBox47.open=true
+  feedbackBox47.lastElementChild.textContent='反馈未能保存，原提示仍保留。'
+ }
+}
+for(const key of topics47){
+ const label=doc.createElement('label'),input=doc.createElement('input')
+ label.style.cssText='display:inline-block;min-width:48%;font-size:13px'
+ input.type='checkbox';input.value=key;input.onchange=()=>change47(key,input.checked)
+ label.append(input,key);feedbackBox47.querySelector('div').append(label)
+}
+feedbackBox47.ontoggle=paint47
+function mark47(box,msg){
+ const topic=category47(msg)
+ if(!topic)return
+ const button=doc.createElement('button')
+ button.type='button';button.dataset.feedback47=topic
+ button.title=topic+' · 此操作只记录该类曾有误报，提醒照常显示'
+ button.style.cssText='font-size:12px;padding:3px 7px;margin-left:6px;color:#d9f8f4;background:#25465a'
+ button.textContent='标记此类误报'
+ button.onclick=()=>change47(topic)
+ box.append(button)
+}
+paint47()
+
+const rc42key='rcPersonal42_'+(rcLocal?'lan':'web')
+let rc42pack=null
+const rc42box=doc.createElement('details')
+rc42box.innerHTML='<summary>个人知识库 · 4.2</summary><small>仅导入学习中心生成的知识包，不选原始报告。仅作语言参考，点击用语候选只复制，不改报告。</small><p role="status"></p><button type="button">导入知识包</button><button type="button">移除</button><input hidden type="file" accept=".json"><div><select><option value="findings">所见用语</option><option value="impression">诊断用语</option><option value="links">同份共现</option></select> <input type="search" maxlength="30" style="width:110px" placeholder="筛选用语"></div><div style="white-space:pre-wrap;overflow:auto;max-height:23vh"></div><small>共现不代表同一病灶或诊断依据，筛选后最多列 40 项。</small>'
+root.querySelector('section').insertBefore(rc42box,weekly)
+const [rc42add,rc42remove]=rc42box.querySelectorAll('button')
+const [rc42file,rc42filter]=rc42box.querySelectorAll('input')
+const rc42msg=rc42box.querySelector('p'),rc42items=rc42box.querySelectorAll('div')[1],rc42which=rc42box.querySelector('select')
+function rc42pool(field,local){
+ if(!rc42pack)return local
+ const map=new Map(local.map(p=>[p.word,p.count]))
+ for(const [word,count] of rc42pack[field]){
+  if(word.length<3||/未|无|不|否|疑|考虑|可能|除外|病史|既往|术后/.test(word))continue
+  map.set(word,Math.max(count,map.get(word)||0))
+ }
+ return [...map].map(([word,count])=>({word,count}))
+}
+function rc42paint(){
+ const p=rc42pack
+ rc42msg.textContent=p?p.forms+' 组 · 所见 '+p.findings.length+' 项 · 诊断 '+p.impression.length+' 项 · 共现 '+p.links.length+' 项':'尚未导入。原有用语记忆仍可用。'
+ rc42items.textContent=''
+ if(!p)return
+ const query=rc42filter.value.trim(),key=rc42which.value
+ const arr=key==='links'?p.links.map(([i,j,n])=>[p.findings[i][0]+' · '+p.impression[j][0],n]):p[key]
+ rc42items.textContent=arr.filter(([w])=>w.includes(query)).slice(0,40).map(([w,n])=>w+'　'+n+' 组').join('\n')||'暂无匹配用语'
+}
+try{const p=GM_getValue(rc42key,null);if(p)rc42pack=check42(p);rc42paint()}catch{rc42msg.textContent='知识包无法读取，请重新导入。'}
+rc42which.onchange=rc42filter.oninput=rc42paint
+rc42add.onclick=()=>{rc42file.value='';rc42file.click()}
+rc42file.onchange=async()=>{
+ const file=rc42file.files[0];if(!file)return
+ rc42add.disabled=rc42remove.disabled=true
+ try{
+  if(file.size>1000000)throw Error()
+  const p=check42(JSON.parse((await file.text()).replace(/^\uFEFF/,'')))
+  if(!confirm('用 '+p.forms+' 组文本的知识包替换当前站点的旧包？原有报告库及纠错记忆保持不变。'))return
+  GM_setValue(rc42key,p);rc42pack=p;rc42filter.value='';memoryClear();rc42paint()
+ }catch{rc42msg.textContent='导入失败。请选择 4.2 知识包，原有用语仍保留。'}
+ finally{rc42add.disabled=rc42remove.disabled=false;rc42file.value=''}
+}
+rc42remove.onclick=()=>libGuard(()=>{
+ if(!confirm('移除当前站点导入的个人知识包？本地报告和纠错记忆保持不变。'))return
+ GM_deleteValue(rc42key);rc42pack=null;rc42filter.value='';memoryClear();rc42paint()
+})
+
 function rankTerms(pool,prefix,votes,field){
  const score=p=>p.count+Math.min(20,(votes[field+p.word]||0)*2)
  return pool.filter(p=>p.word.startsWith(prefix)&&p.word!==prefix).sort((a,b)=>score(b)-score(a)||b.word.length-a.word.length).slice(0,4)
@@ -1241,12 +1925,12 @@ function allowMemoryPrefix(text,prefix){
 }
 function memoryOffer(e){
  memoryClear()
- if(!e.isTrusted||e.isComposing||doc.hidden||!memorySnapshot)return
+ if(!e.isTrusted||e.isComposing||doc.hidden||(!memorySnapshot&&!rc42pack))return
  const [a,b]=fields()
  const el=[a,b].find(x=>x&&(x===e.target||x.contains(e.target)))
  if(!el)return
  const field=el===a?'findings':'impression'
- const pool=memorySnapshot[field]?.suggest||[]
+ const pool=rc42pool(field,memorySnapshot?.[field]?.suggest||[])
  let text=''
  if(el.tagName==='TEXTAREA')text=el.value.slice(0,el.selectionStart)
  else{
@@ -1344,7 +2028,7 @@ function weeklyTick(){
 
 
 
-doc.addEventListener('input',clear,true)
+doc.addEventListener('input',e=>{if(e.target!==host)clear()},true)
 window.addEventListener('pagehide',clear)
 doc.addEventListener('keydown',e=>{
  if(!e.altKey||e.repeat||e.ctrlKey||e.shiftKey||e.key.toLowerCase()!=='a'||dialog())return
@@ -1357,7 +2041,7 @@ doc.addEventListener('keydown',e=>{
  }
 },true)
 // Use only visible controls on the signed-in page. Never persist identities.
-root.querySelector('small').textContent='影联网 3.3.0'+(rcLocal?' · 内网':'')
+root.querySelector('small').textContent='影联网 4.8.2'+(rcLocal?' · 内网':'')
 const hx=doc.createElement('details')
 hx.innerHTML='<summary>历史检查 · 影联网</summary><div>影像会诊业务 → 已经审核<br>按审核时间查询近三年。请核对编号或出生日期。</div><input placeholder="完整姓名" style="width:110px"> <button>筛选本页</button> <button>查询近三年</button><div role="status"></div><div></div>'
 hx.style.cssText='width:min(390px,82vw);max-height:55vh;overflow:auto'
@@ -1686,7 +2370,7 @@ function reason(r){
  if(r.states.has('missing'))return r.info||'未识别查询控件。'
  if(r.states.has('tab'))return '发现多个业务页，无法唯一确定目标。请只保留一个会诊列表。'
  if(r.states.has('other'))return '其他页面有响应，未识别已审核列表。请在已审核页按 Alt+Shift+H 指定控件。'
- return '没有其他页面响应。请确认列表页也已更新至 3.3.0 并刷新，且与报告页协议、域名和端口一致。'
+ return '没有其他页面响应。请确认列表页也已更新至 4.8.2 并刷新，且与报告页协议、域名和端口一致。'
 }
 
 let offer=null
@@ -2114,6 +2798,7 @@ function tick(){
  try{
  if(doc.hidden){clear();previous=null;return}
  const [a,b]=fields()
+ try{rc41.poll(a,b)}catch{rc41.reset()}
  const editing=!!(a||b)
  fallback.hidden=!editing||location.origin!==directOrigin;bindBtn.hidden=editing;filterBtn.hidden=editing
  if(binding&&!bound())binding=null

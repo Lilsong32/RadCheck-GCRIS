@@ -1,21 +1,27 @@
-﻿$ErrorActionPreference='Stop'
+$ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
+function Invoke-Checked {
+    $program=$args[0]
+    $arguments=@($args | Select-Object -Skip 1)
+    & $program @arguments
+    if ($LASTEXITCODE) { throw "Failed: $program $arguments" }
+}
 try {
     & .\build.ps1
-    & .\offline-stats\build-stats.ps1
-    & .\node.exe --check RadCheck-Viewer.user.js
-    if ($LASTEXITCODE) { throw "Invalid userscript" }
-    foreach ($suite in 'Core.test.js','RC002.test.js','release.test.js','language.test.js','memory.test.js','web.test.js') {
-        & .\node.exe $suite
-        if ($LASTEXITCODE) { throw "Failed: $suite" }
-    }
-    $compiler="$env:windir\Microsoft.NET\Framework\v4.0.30319\csc.exe"
-    foreach ($test in 'AutoCheck','VaultCheck','Verify') {
-        & $compiler /nologo /target:exe "/main:$test" "/out:$test.exe" /lib:"$env:windir\Microsoft.NET\Framework\v4.0.30319\WPF" /r:UIAutomationClient.dll,UIAutomationTypes.dll,WindowsBase.dll,Microsoft.CSharp.dll,Microsoft.VisualBasic.dll,System.Security.dll,System.Web.Extensions.dll /resource:Core.js,Core.js /resource:language.js,language.js Memory.cs ReviewCore.cs ReportVault.cs IdleGate.cs RadCheck.cs Shortcuts.cs Reader.cs LocalRules.cs Desk.cs Tools.cs "$test.cs"
-        if ($LASTEXITCODE) { throw "Could not build $test" }
-        & ".\$test.exe"
-        if ($LASTEXITCODE) { throw "Failed: $test" }
-    }
-} finally {
-    Pop-Location
-}
+    Invoke-Checked python assemble-web.py --check
+    Invoke-Checked .\node.exe --check RadCheck-Viewer.user.js
+    Invoke-Checked .\node.exe web.test.js
+    Push-Location desktop
+    try {
+        Invoke-Checked .\Test43.exe
+        Invoke-Checked .\node.exe test461.cjs
+        Invoke-Checked .\node.exe test47.cjs
+    } finally {Pop-Location}
+    $csc="$env:windir\Microsoft.NET\Framework\v4.0.30319\csc.exe"
+    Invoke-Checked $csc /nologo /codepage:65001 /r:System.Web.Extensions.dll /out:tests\Compare.exe tests\Compare.cs
+    Invoke-Checked .\tests\Compare.exe desktop\RadCheck-GCRIS-4.8.2.exe desktop\Core.js tests\pairs.json tests\tags.generated.json
+    Invoke-Checked .\node.exe tests\verify.cjs RadCheck-Viewer.user.js desktop\Core.js tests\pairs.json tests\tags.generated.json
+    Invoke-Checked .\node.exe memory\build.cjs
+    Invoke-Checked .\node.exe memory\test.cjs
+    Invoke-Checked python offline-stats\build.py
+} finally {Pop-Location}

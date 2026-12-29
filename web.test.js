@@ -9,10 +9,7 @@ const section = (start, end) => {
   return script.slice(left, right)
 }
 assert.equal(section('// lexicon-v4:start', 'const palette=').trim(),
-  read('Core.js').split('function runLocal(')[0].slice(read('Core.js').indexOf('// lexicon-v4:start')).trim())
-assert.equal(section('function languageProfile()', 'const weekly=').trim(),
-  read('language.js').split('function learnLocal(')[0].trim())
-assert.equal(section('const choiceKey=', 'function drawWeekly(').trim(), read('web-memory.js').trim())
+  read('desktop/Core.js').split('function runLocal(')[0].slice(read('desktop/Core.js').indexOf('// lexicon-v4:start')).trim())
 assert.deepEqual(script.match(/^\/\/ @(?:match|include)\s+.+/gm), ['// @match        https://www.imagingunion.com/*'])
 assert(!/(?:[0-9]{1,3}\\?\.){3}[0-9]{1,3}|(?:consulGroupId:|groupId=)\d+/.test(script))
 let controls = []

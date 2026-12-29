@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Text;
 using System.Security.Cryptography;
@@ -27,7 +27,7 @@ class Stats {
    p.BeginOutputReadLine();p.BeginErrorReadLine();
    try{
     using(var stdin=p.StandardInput.BaseStream){
-     foreach(var name in new[]{"Core.js","language.js","stats.js"}){
+     foreach(var name in new[]{"Core.js","language.js","technical.js","regions.js","stats.js"}){
       using(var js=typeof(Stats).Assembly.GetManifestResourceStream(name))js.CopyTo(stdin);
       stdin.WriteByte(10);
      }
@@ -62,20 +62,20 @@ class Stats {
   Directory.CreateDirectory(dir);
   int n=0;
   foreach(string s in new[]{"左肺","右肺","双肺","左肺"}){
-   var text=json.Serialize(new[]{s+"结节，边界清楚。SYNTHETIC_ABC_987654。","建议随访。",n%2==0?"0":"1"});
+   var text=json.Serialize(new[]{s+"结节，边界清楚。SYNTHETIC_ABC_987654。T2WI 5mm L4/5。","建议随访。",n%2==0?"0":"1"});
    File.WriteAllBytes(Path.Combine(dir,(n++)+".rcp"),ProtectedData.Protect(Encoding.UTF8.GetBytes(text),null,DataProtectionScope.CurrentUser));
   }
   File.WriteAllText(Path.Combine(dir,"bad.rcp"),"not valid");
   int read,failed;
   string summary=Aggregate(dir,out read,out failed);
-  if(read!=4||failed!=1||summary.Contains("SYNTHETIC")||summary.Contains("987654")||summary.Contains("结节，")||summary.Contains("左肺")||!summary.Contains("边界清楚")||!summary.Contains("\"records\":3")||!summary.Contains("\"forms\":3"))throw new Exception("stats test");
+  if(!summary.Contains("\"regionVersion\":1")||!summary.Contains("胸部")||!summary.Contains("[\"T2WI\",3]")||!summary.Contains("[\"L4/5\",3]")||!summary.Contains("[\"mm\",3]")||read!=4||failed!=1||summary.Contains("SYNTHETIC")||summary.Contains("987654")||summary.Contains("结节，")||summary.Contains("左肺")||!summary.Contains("边界清楚")||!summary.Contains("\"records\":3")||!summary.Contains("\"forms\":3"))throw new Exception("stats test");
   foreach(var f in Directory.GetFiles(dir,"*.rcp"))File.Delete(f);
   Directory.Delete(dir);
   return 0;
  }
  [STAThread] static int Main(string[] args){
   if(args.Length>0)return args[0]=="--self-test"?SelfTest():1;
-  const string title="RadCheck · GCRIS 用语统计";
+  const string title="RadCheck · GCRIS 用语统计 4.8.1";
   try{
    var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"RadCheck");
    if(MessageBox.Show("统计当前用户的全部本地留稿（含草稿），只输出汇总数字和高频用语。原稿保持不变。请确认允许进行本地统计。",title,MessageBoxButtons.OKCancel)!=DialogResult.OK)return 0;
@@ -83,7 +83,7 @@ class Stats {
    string summary=Aggregate(Path.Combine(root,"GCRIS-Pairs"),out read,out failed);
    if(summary==null){MessageBox.Show("没有可读取的留稿。请核对 Windows 账号及本地报告库。读取失败 "+failed+" 份。未生成新文件。",title);return 1;}
    var dir=Directory.CreateDirectory(Path.Combine(root,"Language"));
-   var dest=Path.Combine(dir.FullName,"GCRIS-Stats-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".json");
+   var dest=Path.Combine(dir.FullName,"GCRIS-Stats-4.8.1-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".json");
    using(var f=new FileStream(dest,FileMode.CreateNew,FileAccess.Write)){
     var b=Encoding.UTF8.GetBytes(summary);f.Write(b,0,b.Length);
    }
